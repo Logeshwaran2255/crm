@@ -6,6 +6,7 @@ from email.header import decode_header, make_header
 from unittest.mock import patch
 
 import frappe
+
 from crm.api.booking_hub import (
 	NOTIFICATION_RECIPIENT,
 	NOTIFICATION_RECIPIENTS,

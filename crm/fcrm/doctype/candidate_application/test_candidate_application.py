@@ -6,6 +6,7 @@ import zipfile
 from unittest.mock import patch
 
 import frappe
+
 from crm.api.candidate_application import (
 	MAX_RESUME_SIZE_BYTES,
 	download_resume,
