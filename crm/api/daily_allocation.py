@@ -2613,6 +2613,13 @@ def _normalize_id_list(names: Any) -> list[str]:
 	return list(dict.fromkeys(clean))
 
 
+def _clean_email_str(val: Any) -> str:
+	"""Strip standard whitespace plus BOM / zero-width / non-breaking spaces from an email string."""
+	if val is None:
+		return ""
+	return str(val).strip().strip("\ufeff\u200b\u200c\u200d\xa0").strip()
+
+
 def _prefetch_bulk_email_recipients(doctype: str, batch_names: list[str]) -> dict[str, dict[str, Any]]:
 	"""Pre-fetch recipient metadata for a batch to eliminate N+1 queries."""
 	result: dict[str, dict[str, Any]] = {}
@@ -2626,13 +2633,14 @@ def _prefetch_bulk_email_recipients(doctype: str, batch_names: list[str]) -> dic
 			fields=["name", "email", "first_name", "last_name", "lead_name", "organization", "mobile_no"],
 		)
 		for row in leads:
+			rec_key = str(row["name"])
 			full = (
 				row.get("lead_name") or f"{row.get('first_name') or ''} {row.get('last_name') or ''}".strip()
 			)
-			result[row["name"]] = {
-				"email": (row.get("email") or "").strip(),
+			result[rec_key] = {
+				"email": _clean_email_str(row.get("email")),
 				"contact_name": None,
-				"lead_name": row["name"],
+				"lead_name": rec_key,
 				"doc": {
 					**row,
 					"full_name": full,
@@ -2653,8 +2661,10 @@ def _prefetch_bulk_email_recipients(doctype: str, batch_names: list[str]) -> dic
 		)
 		fallback_email_map: dict[str, str] = {}
 		for ce in child_emails:
-			if ce.get("email_id") and ce["parent"] not in fallback_email_map:
-				fallback_email_map[ce["parent"]] = ce["email_id"].strip()
+			parent_key = str(ce["parent"])
+			cleaned_ce = _clean_email_str(ce.get("email_id"))
+			if cleaned_ce and parent_key not in fallback_email_map:
+				fallback_email_map[parent_key] = cleaned_ce
 
 		lead_rows = (
 			frappe.get_all(
@@ -2665,14 +2675,15 @@ def _prefetch_bulk_email_recipients(doctype: str, batch_names: list[str]) -> dic
 			if frappe.get_meta("CRM Lead").has_field("contact")
 			else []
 		)
-		lead_map = {lr["contact"]: lr["name"] for lr in lead_rows if lr.get("contact")}
+		lead_map = {str(lr["contact"]): str(lr["name"]) for lr in lead_rows if lr.get("contact")}
 
 		for row in contacts:
-			email = (row.get("email_id") or fallback_email_map.get(row["name"]) or "").strip()
-			result[row["name"]] = {
+			rec_key = str(row["name"])
+			email = _clean_email_str(row.get("email_id")) or fallback_email_map.get(rec_key) or ""
+			result[rec_key] = {
 				"email": email,
-				"contact_name": row["name"],
-				"lead_name": lead_map.get(row["name"]),
+				"contact_name": rec_key,
+				"lead_name": lead_map.get(rec_key),
 				"doc": dict(row),
 			}
 	elif doctype == "CRM Daily Allocation":
@@ -2681,13 +2692,15 @@ def _prefetch_bulk_email_recipients(doctype: str, batch_names: list[str]) -> dic
 			filters={"name": ["in", batch_names]},
 			fields=["name", "contact", "email"],
 		)
-		contact_ids = [a["contact"] for a in allocs if a.get("contact")]
+		contact_ids = [str(a["contact"]) for a in allocs if a.get("contact")]
 		contact_map = _prefetch_bulk_email_recipients("Contact", contact_ids) if contact_ids else {}
 		for a in allocs:
-			c_info = contact_map.get(a.get("contact") or "", {})
-			result[a["name"]] = {
-				"email": (a.get("email") or c_info.get("email") or "").strip(),
-				"contact_name": a.get("contact"),
+			rec_key = str(a["name"])
+			contact_key = str(a.get("contact") or "")
+			c_info = contact_map.get(contact_key, {})
+			result[rec_key] = {
+				"email": _clean_email_str(a.get("email")) or _clean_email_str(c_info.get("email")),
+				"contact_name": contact_key or None,
 				"lead_name": c_info.get("lead_name"),
 				"doc": c_info.get("doc") or {},
 			}
@@ -3340,7 +3353,16 @@ def bulk_send_email_queue(
 
 MAX_PERSONALIZED_IMPORT_BYTES = 10 * 1024 * 1024  # 10 MB
 
-_EMAIL_COL_ALIASES = ("email address", "email", "recipient email", "email_address", "to")
+_EMAIL_COL_ALIASES = (
+	"email address",
+	"email",
+	"recipient email",
+	"email_address",
+	"to",
+	"e-mail",
+	"email id",
+	"email_id",
+)
 _SUBJECT_COL_ALIASES = ("subject", "email subject", "email_subject")
 _CONTENT_COL_ALIASES = ("email content", "content", "body", "message", "email body", "email_content")
 
@@ -3575,7 +3597,7 @@ def _build_personalized_bulk_email_plan(
 
 	for row in rows:
 		row_num = row.get("_row_num", "")
-		raw_email = (row.get(email_col) or "").strip()
+		raw_email = _clean_email_str(row.get(email_col))
 		raw_subj = (row.get(subj_col) or "").strip()
 		raw_cont = (row.get(cont_col) or "").strip()
 
@@ -3646,6 +3668,23 @@ def _build_personalized_bulk_email_plan(
 		for ek, rec in crm_by_email.items()
 		if ek not in matched_email_keys
 	]
+
+	frappe.logger("crm.bulk_email").info(
+		{
+			"event": "personalized_bulk_email_plan",
+			"doctype": doctype,
+			"crm_selected": len(clean_names),
+			"crm_valid_unique_emails": len(crm_by_email),
+			"crm_without_email": len(crm_without_email),
+			"csv_total_rows": len(rows),
+			"csv_valid_unique_emails": len(seen_file_emails),
+			"matched": len(matched),
+			"not_in_file": len(not_in_file),
+			"not_in_crm": len(not_in_crm_rows),
+			"duplicates": len(duplicate_rows),
+			"invalid_rows": len(invalid_rows),
+		}
+	)
 
 	return {
 		"doctype": doctype,

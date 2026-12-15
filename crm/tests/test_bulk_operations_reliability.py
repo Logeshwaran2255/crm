@@ -587,3 +587,92 @@ class TestBulkOperationsReliability(IntegrationTestCase):
 			self.assertTrue(res["queued"])
 			self.assertEqual(res["total"], 22)
 			mock_enqueue.assert_called_once()
+
+	def test_personalized_bulk_email_daily_allocation_bom_and_int_ids(self):
+		"""My Tasks (CRM Daily Allocation) autoincrement int IDs + UTF-8 BOM + linked Contact email resolution."""
+		import base64
+		from unittest.mock import MagicMock, patch
+
+		from crm.api.daily_allocation import preview_personalized_bulk_email, send_personalized_bulk_email
+
+		frappe.set_user("Administrator")
+		suffix = frappe.generate_hash(length=6)
+		c1 = self._create_test_contact("Alloc1", f"alloc1.{suffix}@example.com")
+		c2 = self._create_test_contact("Alloc2", f"alloc2.{suffix}@example.com")
+		# c3 has email only in Contact Email child table (not on Contact.email_id or Allocation.email)
+		c3_doc = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Alloc3",
+				"email_ids": [{"email_id": f"alloc3.{suffix}@example.com", "is_primary": 1}],
+			}
+		).insert(ignore_permissions=True)
+		c4 = self._create_test_contact("Alloc4", f"alloc4.{suffix}@example.com")
+
+		def _make_alloc(contact_name, email_val=""):
+			return frappe.get_doc(
+				{
+					"doctype": "CRM Daily Allocation",
+					"assigned_to": "Administrator",
+					"allocated_by": "Administrator",
+					"allocation_date": frappe.utils.today(),
+					"status": "To Do",
+					"contact": contact_name,
+					"email": email_val,
+				}
+			).insert(ignore_permissions=True)
+
+		a1 = _make_alloc(c1, f"alloc1.{suffix}@example.com")
+		a2 = _make_alloc(c2, "")  # resolves via Contact.email_id
+		a3 = _make_alloc(c3_doc.name, "")  # resolves via Contact Email child table
+		a4 = _make_alloc(c4, f"alloc4.{suffix}@example.com")
+
+		# Pass integer IDs just like MyTasks.vue selectedTaskIds
+		int_ids = [int(a1.name), int(a2.name), int(a3.name), int(a4.name)]
+
+		# UTF-8 BOM + mixed casing + whitespace + zero-width space + duplicate + unselected row
+		csv_text = (
+			"\ufeffEmail Address,Subject,Email Content\n"
+			f"  ALLOC1.{suffix.upper()}@EXAMPLE.COM\u200b ,Subj 1,Hi One\n"
+			f"alloc2.{suffix}@example.com,Subj 2,Hi Two\n"
+			f"alloc2.{suffix}@example.com,Subj 2 Dup,Duplicate row\n"
+			f"alloc3.{suffix}@example.com,Subj 3,Hi Three\n"
+			f"alloc4.{suffix}@example.com,Subj 4,Hi Four\n"
+			f"unselected.{suffix}@example.com,No Send,Should never be sent\n"
+		)
+		b64_csv = base64.b64encode(csv_text.encode("utf-8")).decode("ascii")
+
+		preview = preview_personalized_bulk_email(
+			doctype="CRM Daily Allocation",
+			names=int_ids,
+			file_content_b64=b64_csv,
+			filename="CRM Lead (1).csv",
+		)
+		summary = preview["summary"]
+		self.assertEqual(summary["total_crm_selected"], 4)
+		self.assertEqual(summary["matched_count"], 4)
+		self.assertEqual(summary["skipped_not_in_file"], 0)
+		self.assertEqual(summary["skipped_duplicate"], 1)
+		self.assertEqual(summary["invalid_rows_count"], 0)
+		self.assertEqual(summary["not_in_crm_count"], 1)
+
+		mock_acc = MagicMock()
+		mock_acc.email_id = "sender@example.com"
+		with (
+			patch(
+				"frappe.email.doctype.email_account.email_account.EmailAccount.find_outgoing",
+				return_value=mock_acc,
+			),
+			patch("frappe.core.doctype.communication.communication.Communication.send_email") as mock_send,
+		):
+			res = send_personalized_bulk_email(
+				doctype="CRM Daily Allocation",
+				names=int_ids,
+				import_token=preview["import_token"],
+				request_id=f"req-alloc-{suffix}",
+			)
+			self.assertEqual(res["sent"], 4)
+			self.assertEqual(mock_send.call_count, 4)
+			sent_emails = [r["email"] for r in res["results"] if r["status"] == "Sent"]
+			self.assertEqual(len(sent_emails), 4)
+			self.assertNotIn(f"unselected.{suffix}@example.com", sent_emails)
