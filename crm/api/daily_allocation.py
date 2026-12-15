@@ -3332,3 +3332,678 @@ def bulk_send_email_queue(
 	)
 	res["queued"] = False
 	return res
+
+
+# ==============================================================================
+# PERSONALIZED BULK EMAIL IMPORT (EXCEL / CSV)
+# ==============================================================================
+
+MAX_PERSONALIZED_IMPORT_BYTES = 10 * 1024 * 1024  # 10 MB
+
+_EMAIL_COL_ALIASES = ("email address", "email", "recipient email", "email_address", "to")
+_SUBJECT_COL_ALIASES = ("subject", "email subject", "email_subject")
+_CONTENT_COL_ALIASES = ("email content", "content", "body", "message", "email body", "email_content")
+
+
+def _decode_b64_import_file(file_content_b64: str, filename: str) -> bytes:
+	import base64
+
+	if not file_content_b64 or not filename:
+		frappe.throw(_("Please upload an Excel (.xlsx, .xls) or CSV (.csv) file."), frappe.ValidationError)
+
+	raw_b64 = str(file_content_b64).strip()
+	if "," in raw_b64 and raw_b64.startswith("data:"):
+		raw_b64 = raw_b64.split(",", 1)[1]
+
+	try:
+		file_bytes = base64.b64decode(raw_b64, validate=True)
+	except Exception:
+		frappe.throw(_("Invalid uploaded file encoding."), frappe.ValidationError)
+
+	if not file_bytes:
+		frappe.throw(_("The uploaded file is empty."), frappe.ValidationError)
+	if len(file_bytes) > MAX_PERSONALIZED_IMPORT_BYTES:
+		frappe.throw(_("Uploaded file exceeds the 10 MB limit."), frappe.ValidationError)
+	return file_bytes
+
+
+def _parse_personalized_email_file(
+	file_bytes: bytes, filename: str
+) -> tuple[list[str], list[dict[str, str]]]:
+	"""Parse .csv, .xlsx, or .xls file bytes into (headers, row_dicts)."""
+	import csv
+	import io
+
+	ext = (filename.rsplit(".", 1)[-1] if "." in filename else "").strip().lower()
+	if ext not in {"csv", "xlsx", "xls"}:
+		frappe.throw(
+			_("Unsupported file format '.{0}'. Please upload .xlsx, .xls, or .csv.").format(ext or "unknown"),
+			frappe.ValidationError,
+		)
+
+	raw_rows: list[list[Any]] = []
+	if ext == "csv":
+		text = None
+		for enc in ("utf-8-sig", "utf-8", "latin-1"):
+			try:
+				text = file_bytes.decode(enc)
+				break
+			except UnicodeDecodeError:
+				continue
+		if text is None:
+			frappe.throw(_("Unable to decode CSV file. Please save it as UTF-8."), frappe.ValidationError)
+		reader = csv.reader(io.StringIO(text))
+		raw_rows = [list(r) for r in reader]
+	elif ext == "xlsx":
+		import openpyxl
+
+		try:
+			wb = openpyxl.load_workbook(io.BytesIO(file_bytes), read_only=True, data_only=True)
+			ws = wb.active
+			for row in ws.iter_rows(values_only=True):
+				raw_rows.append(list(row))
+			wb.close()
+		except Exception as e:
+			frappe.throw(_("Unable to read .xlsx file: {0}").format(e), frappe.ValidationError)
+	elif ext == "xls":
+		import xlrd
+
+		try:
+			wb = xlrd.open_workbook(file_contents=file_bytes)
+			ws = wb.sheet_by_index(0)
+			for r_idx in range(ws.nrows):
+				raw_rows.append(ws.row_values(r_idx))
+		except Exception as e:
+			frappe.throw(_("Unable to read .xls file: {0}").format(e), frappe.ValidationError)
+
+	# Drop leading completely empty rows
+	while raw_rows and not any(str(c).strip() for c in raw_rows[0] if c is not None):
+		raw_rows.pop(0)
+
+	if not raw_rows:
+		frappe.throw(_("The uploaded file contains no header row or data."), frappe.ValidationError)
+
+	headers = [str(h).strip() if h is not None else "" for h in raw_rows[0]]
+	non_empty_headers = [h for h in headers if h]
+	if not non_empty_headers:
+		frappe.throw(_("The uploaded file has an empty header row."), frappe.ValidationError)
+
+	rows: list[dict[str, str]] = []
+	for r_idx, r_vals in enumerate(raw_rows[1:], start=2):
+		if not any(v is not None and str(v).strip() for v in r_vals):
+			continue
+		row_dict: dict[str, str] = {"_row_num": str(r_idx)}
+		for col_idx, header in enumerate(headers):
+			if not header:
+				continue
+			val = r_vals[col_idx] if col_idx < len(r_vals) else ""
+			row_dict[header] = str(val).strip() if val is not None else ""
+		rows.append(row_dict)
+
+	if not rows:
+		frappe.throw(_("The uploaded file contains no data rows."), frappe.ValidationError)
+
+	return non_empty_headers, rows
+
+
+def _resolve_personalized_column_mapping(
+	headers: list[str], column_map: str | dict | None = None
+) -> dict[str, str]:
+	"""Resolve and validate Email Address, Subject, and Email Content column names."""
+	parsed_map: dict[str, str] = {}
+	if isinstance(column_map, str) and column_map.strip():
+		try:
+			parsed_map = frappe.parse_json(column_map) or {}
+		except Exception:
+			parsed_map = {}
+	elif isinstance(column_map, dict):
+		parsed_map = dict(column_map)
+
+	header_lower_map = {h.lower(): h for h in headers}
+
+	def _pick(key: str, aliases: tuple[str, ...]) -> str:
+		explicit = str(parsed_map.get(key) or "").strip()
+		if explicit:
+			if explicit in headers:
+				return explicit
+			if explicit.lower() in header_lower_map:
+				return header_lower_map[explicit.lower()]
+			return ""
+		for alias in aliases:
+			if alias in header_lower_map:
+				return header_lower_map[alias]
+		return ""
+
+	email_col = _pick("email", _EMAIL_COL_ALIASES)
+	subject_col = _pick("subject", _SUBJECT_COL_ALIASES)
+	content_col = _pick("content", _CONTENT_COL_ALIASES)
+
+	missing = []
+	if not email_col:
+		missing.append("Email Address")
+	if not subject_col:
+		missing.append("Subject")
+	if not content_col:
+		missing.append("Email Content")
+
+	if missing:
+		frappe.throw(
+			_("Missing mandatory column(s): {0}. Found columns: {1}").format(
+				", ".join(missing), ", ".join(headers)
+			),
+			frappe.ValidationError,
+		)
+
+	return {"email": email_col, "subject": subject_col, "content": content_col}
+
+
+def _format_personalized_email_html(raw_content: str, sig_html: str) -> str:
+	"""Convert plain-text body to HTML paragraphs if needed, then append user CRM signature once."""
+	body = (raw_content or "").strip()
+	if not body:
+		return ""
+	has_html = bool(re.search(r"<(p|div|br|table|html|body|ul|ol|h[1-6])\b", body, re.IGNORECASE))
+	if not has_html:
+		body = "<p>" + body.replace("\r\n", "\n").replace("\n\n", "</p><p>").replace("\n", "<br>") + "</p>"
+	return append_signature_to_email_content(body, sig_html)
+
+
+def _build_personalized_bulk_email_plan(
+	doctype: str,
+	names: Any,
+	file_bytes: bytes,
+	filename: str,
+	column_map: str | dict | None,
+	user: str,
+) -> dict[str, Any]:
+	"""
+	Server-side strict intersection between selected CRM records and imported Excel/CSV rows.
+	Never trusts frontend-supplied recipient email/subject/content data.
+	"""
+	from frappe.utils import validate_email_address
+
+	if doctype not in {"Contact", "CRM Lead", "CRM Daily Allocation"}:
+		frappe.throw(_("Unsupported DocType: {0}").format(doctype), frappe.ValidationError)
+
+	perm_doctype = "Contact" if doctype == "Contact" else doctype
+	if not frappe.has_permission(perm_doctype, "read"):
+		frappe.throw(_("Not permitted to access {0}.").format(doctype), frappe.PermissionError)
+
+	clean_names = _normalize_id_list(names)
+	if not clean_names:
+		frappe.throw(_("Please select at least one CRM recipient."), frappe.ValidationError)
+
+	headers, rows = _parse_personalized_email_file(file_bytes, filename)
+	resolved_map = _resolve_personalized_column_mapping(headers, column_map)
+
+	# Fetch selected CRM records from database (authoritative source)
+	prefetched = _prefetch_bulk_email_recipients(doctype, clean_names)
+	crm_by_email: dict[str, dict[str, Any]] = {}
+	crm_without_email: list[dict[str, str]] = []
+
+	for rec_id in clean_names:
+		info = prefetched.get(rec_id)
+		if not info:
+			crm_without_email.append({"id": rec_id, "reason": "Record not found"})
+			continue
+		rec_email = (info.get("email") or "").strip()
+		if not rec_email or not validate_email_address(rec_email, throw=False):
+			crm_without_email.append({"id": rec_id, "email": rec_email, "reason": "Skipped – Invalid email"})
+			continue
+		email_key = rec_email.lower()
+		# First selected CRM record wins if two CRM records share an email
+		if email_key not in crm_by_email:
+			crm_by_email[email_key] = {
+				"recipient_id": rec_id,
+				"email": rec_email,
+				"contact_name": info.get("contact_name"),
+				"lead_name": info.get("lead_name"),
+			}
+
+	sig_html = get_clean_user_signature(user)
+
+	matched: list[dict[str, Any]] = []
+	duplicate_rows: list[dict[str, Any]] = []
+	invalid_rows: list[dict[str, Any]] = []
+	not_in_crm_rows: list[dict[str, Any]] = []
+	seen_file_emails: set[str] = set()
+	matched_email_keys: set[str] = set()
+
+	email_col = resolved_map["email"]
+	subj_col = resolved_map["subject"]
+	cont_col = resolved_map["content"]
+
+	for row in rows:
+		row_num = row.get("_row_num", "")
+		raw_email = (row.get(email_col) or "").strip()
+		raw_subj = (row.get(subj_col) or "").strip()
+		raw_cont = (row.get(cont_col) or "").strip()
+
+		if not raw_email or not validate_email_address(raw_email, throw=False):
+			invalid_rows.append(
+				{
+					"row": row_num,
+					"email": raw_email,
+					"reason": "Skipped – Invalid email",
+				}
+			)
+			continue
+
+		email_key = raw_email.lower()
+		if email_key in seen_file_emails:
+			duplicate_rows.append(
+				{
+					"row": row_num,
+					"email": raw_email,
+					"reason": "Skipped – Duplicate",
+				}
+			)
+			continue
+		seen_file_emails.add(email_key)
+
+		crm_rec = crm_by_email.get(email_key)
+		if not crm_rec:
+			not_in_crm_rows.append(
+				{
+					"row": row_num,
+					"email": raw_email,
+					"reason": "Ignored – Not selected in CRM",
+				}
+			)
+			continue
+
+		if not raw_subj or not raw_cont:
+			invalid_rows.append(
+				{
+					"row": row_num,
+					"email": raw_email,
+					"reason": "Skipped – Missing Subject or Email Content",
+				}
+			)
+			continue
+
+		content_with_sig = _format_personalized_email_html(raw_cont, sig_html)
+		matched_email_keys.add(email_key)
+		matched.append(
+			{
+				"row": row_num,
+				"recipient_id": crm_rec["recipient_id"],
+				"contact_name": crm_rec["contact_name"],
+				"lead_name": crm_rec["lead_name"],
+				"email": crm_rec["email"],
+				"subject": raw_subj,
+				"raw_content": raw_cont,
+				"content_with_signature": content_with_sig,
+			}
+		)
+
+	not_in_file = [
+		{
+			"recipient_id": rec["recipient_id"],
+			"email": rec["email"],
+			"reason": "Skipped – Not in imported file",
+		}
+		for ek, rec in crm_by_email.items()
+		if ek not in matched_email_keys
+	]
+
+	return {
+		"doctype": doctype,
+		"headers": headers,
+		"column_map": resolved_map,
+		"signature_html": sig_html,
+		"matched": matched,
+		"summary": {
+			"total_crm_selected": len(clean_names),
+			"matched_count": len(matched),
+			"skipped_not_in_file": len(not_in_file) + len(crm_without_email),
+			"skipped_duplicate": len(duplicate_rows),
+			"invalid_rows_count": len(invalid_rows),
+			"not_in_crm_count": len(not_in_crm_rows),
+		},
+		"skipped_details": {
+			"not_in_file": not_in_file + crm_without_email,
+			"duplicates": duplicate_rows,
+			"invalid_rows": invalid_rows,
+			"not_in_crm": not_in_crm_rows,
+		},
+	}
+
+
+@frappe.whitelist()
+@sales_user_only
+def preview_personalized_bulk_email(
+	doctype: str,
+	names: Any,
+	file_content_b64: str,
+	filename: str,
+	column_map: str | dict | None = None,
+) -> dict[str, Any]:
+	"""Validate uploaded Excel/CSV, compute strict CRM intersection, and return per-recipient preview."""
+	current_user = frappe.session.user
+	file_bytes = _decode_b64_import_file(file_content_b64, filename)
+	plan = _build_personalized_bulk_email_plan(
+		doctype=doctype,
+		names=names,
+		file_bytes=file_bytes,
+		filename=filename,
+		column_map=column_map,
+		user=current_user,
+	)
+
+	import_token = frappe.generate_hash(length=16)
+	frappe.cache.set_value(
+		f"crm_personalized_import:{import_token}",
+		{
+			"owner": current_user,
+			"doctype": doctype,
+			"matched": plan["matched"],
+			"summary": plan["summary"],
+			"skipped_details": plan["skipped_details"],
+		},
+		expires_in_sec=3600,
+	)
+
+	return {
+		"import_token": import_token,
+		"headers": plan["headers"],
+		"column_map": plan["column_map"],
+		"signature_html": plan["signature_html"],
+		"summary": plan["summary"],
+		"matched_preview": [
+			{
+				"recipient_id": m["recipient_id"],
+				"email": m["email"],
+				"subject": m["subject"],
+				"content_with_signature": m["content_with_signature"],
+			}
+			for m in plan["matched"]
+		],
+		"skipped_details": {
+			"not_in_file": plan["skipped_details"]["not_in_file"][:50],
+			"duplicates": plan["skipped_details"]["duplicates"][:50],
+			"invalid_rows": plan["skipped_details"]["invalid_rows"][:50],
+		},
+	}
+
+
+def _execute_personalized_bulk_email_job(
+	matched_items: list[dict[str, Any]],
+	user: str,
+	user_email: str,
+	user_fullname: str,
+	summary: dict[str, Any],
+	batch_size: int = 25,
+	job_token: str | None = None,
+) -> dict[str, Any]:
+	"""Send personalized bulk emails in controlled batches with signature, deduplication, and accurate status tracking."""
+	batch_size = min(max(int(batch_size or 25), 1), 100)
+	total = len(matched_items)
+	sent_count = 0
+	failed_count = 0
+	skipped_not_in_file = int(summary.get("skipped_not_in_file") or 0)
+	skipped_duplicate = int(summary.get("skipped_duplicate") or 0)
+	skipped_invalid = int(summary.get("invalid_rows_count") or 0)
+	skipped_count = skipped_not_in_file + skipped_duplicate + skipped_invalid
+	errors: list[str] = []
+	recipient_results: list[dict[str, str]] = []
+	seen_emails: set[str] = set()
+	sig_html = get_clean_user_signature(user)
+
+	def _update_progress(done: bool = False):
+		if not job_token:
+			return
+		payload = {
+			"job_token": job_token,
+			"owner": user,
+			"total": total,
+			"sent": sent_count,
+			"skipped": skipped_count,
+			"failed": failed_count,
+			"processed": sent_count + failed_count,
+			"done": done,
+			"errors": errors[:20],
+			"results": recipient_results[:100],
+		}
+		frappe.cache.set_value(f"crm_bulk_email_status:{job_token}", payload, expires_in_sec=3600)
+		try:
+			event = "crm_bulk_email_complete" if done else "crm_bulk_email_progress"
+			frappe.publish_realtime(event, payload, user=user)
+		except Exception:
+			pass
+
+	_update_progress(done=False)
+
+	for start in range(0, total, batch_size):
+		batch = matched_items[start : start + batch_size]
+		for item in batch:
+			recip_email = (item.get("email") or "").strip()
+			email_key = recip_email.lower()
+			if not recip_email or email_key in seen_emails:
+				skipped_count += 1
+				recipient_results.append(
+					{
+						"email": recip_email,
+						"subject": item.get("subject") or "",
+						"status": "Skipped – Duplicate",
+					}
+				)
+				continue
+			seen_emails.add(email_key)
+
+			# Ensure signature is appended once on the server even if raw_content was passed
+			raw_or_formatted = item.get("content_with_signature") or item.get("raw_content") or ""
+			final_content = append_signature_to_email_content(raw_or_formatted, sig_html)
+			subj = (item.get("subject") or "").strip()
+			contact_name = item.get("contact_name")
+			lead_name = item.get("lead_name")
+			rec_id = item.get("recipient_id")
+
+			sp_name = f"pers_email_{frappe.generate_hash(length=6)}"
+			try:
+				frappe.db.savepoint(sp_name)
+				comm = frappe.new_doc("Communication")
+				comm.communication_type = "Communication"
+				comm.communication_medium = "Email"
+				comm.sent_or_received = "Sent"
+				comm.sender = user_email
+				comm.sender_full_name = user_fullname
+				comm.recipients = recip_email
+				comm.subject = subj
+				comm.content = final_content
+				comm.reference_doctype = (
+					"Contact" if contact_name else ("CRM Lead" if lead_name else "Contact")
+				)
+				comm.reference_name = contact_name or lead_name or rec_id
+				comm.delivery_status = "Sending"
+				comm.flags.ignore_permissions = True
+				comm.flags.skip_add_signature = True
+				comm.insert()
+
+				comm.send_email(now=False)
+				comm.set_delivery_status(commit=False)
+
+				check_and_advance_task_to_in_progress(
+					contact=contact_name,
+					lead=lead_name,
+					email=recip_email,
+				)
+				sent_count += 1
+				recipient_results.append({"email": recip_email, "subject": subj, "status": "Sent"})
+			except Exception as e:
+				frappe.db.rollback(save_point=sp_name)
+				failed_count += 1
+				errors.append(f"{recip_email}: {e}")
+				recipient_results.append({"email": recip_email, "subject": subj, "status": "Failed"})
+				frappe.log_error(
+					title=f"Personalized Bulk Email Error ({recip_email})",
+					message=frappe.get_traceback(),
+				)
+
+		frappe.db.commit()
+		_update_progress(done=False)
+
+	_update_progress(done=True)
+	return {
+		"success": True,
+		"sent": sent_count,
+		"skipped": skipped_count,
+		"failed": failed_count,
+		"total": total,
+		"errors": errors,
+		"results": recipient_results,
+	}
+
+
+@frappe.whitelist()
+@sales_user_only
+def send_personalized_bulk_email(
+	doctype: str,
+	names: Any,
+	import_token: str | None = None,
+	file_content_b64: str | None = None,
+	filename: str | None = None,
+	column_map: str | dict | None = None,
+	request_id: str | None = None,
+	batch_size: int = 25,
+	run_sync: bool | int | str = False,
+) -> dict[str, Any]:
+	"""
+	Send personalized bulk emails strictly for the intersection of selected CRM recipients
+	and an imported Excel/CSV file, with duplicate-submit protection and background batching.
+	"""
+	current_user = frappe.session.user
+
+	# Idempotency guard against repeated Send button clicks
+	req_key = None
+	if request_id and str(request_id).strip():
+		req_key = f"crm_pers_bulk_req:{current_user}:{str(request_id).strip()}"
+		cached_req = frappe.cache.get_value(req_key)
+		if cached_req:
+			return {**cached_req, "duplicate": True}
+
+	user_email = frappe.db.get_value("User", current_user, "email") or current_user
+	user_fullname = frappe.db.get_value("User", current_user, "full_name") or current_user
+
+	from frappe.email.doctype.email_account.email_account import EmailAccount
+
+	outgoing_acc = EmailAccount.find_outgoing(match_by_email=user_email, match_by_doctype="Contact")
+	if not outgoing_acc:
+		frappe.throw(
+			_(
+				"No outgoing Email Account found for {0}. Please configure an outgoing Email Account in Settings > Email Account."
+			).format(user_email),
+			frappe.OutgoingEmailError,
+		)
+
+	matched_items: list[dict[str, Any]] = []
+	summary: dict[str, Any] = {}
+
+	if file_content_b64 and filename:
+		file_bytes = _decode_b64_import_file(file_content_b64, filename)
+		plan = _build_personalized_bulk_email_plan(
+			doctype=doctype,
+			names=names,
+			file_bytes=file_bytes,
+			filename=filename,
+			column_map=column_map,
+			user=current_user,
+		)
+		matched_items = plan["matched"]
+		summary = plan["summary"]
+	elif import_token:
+		cached_preview = frappe.cache.get_value(f"crm_personalized_import:{str(import_token).strip()}")
+		if not cached_preview or not isinstance(cached_preview, dict):
+			frappe.throw(
+				_("Import preview expired or not found. Please re-upload the file."),
+				frappe.DoesNotExistError,
+			)
+		if cached_preview.get("owner") != current_user:
+			frappe.throw(_("Not permitted to use this import preview."), frappe.PermissionError)
+		if cached_preview.get("doctype") != doctype:
+			frappe.throw(_("DocType mismatch for import preview."), frappe.ValidationError)
+		# Intersect again against currently selected CRM IDs so frontend cannot expand scope
+		allowed_ids = set(_normalize_id_list(names))
+		matched_items = [
+			m for m in (cached_preview.get("matched") or []) if m.get("recipient_id") in allowed_ids
+		]
+		summary = cached_preview.get("summary") or {}
+	else:
+		frappe.throw(_("Please upload and preview an Excel or CSV file first."), frappe.ValidationError)
+
+	if not matched_items:
+		frappe.throw(
+			_("No matching recipients found between your CRM selection and the imported file."),
+			frappe.ValidationError,
+		)
+
+	batch_size = min(max(int(batch_size or 25), 1), 100)
+	force_sync = str(run_sync).lower() in ("1", "true", "yes") or run_sync is True
+
+	if not force_sync and len(matched_items) > 20:
+		job_token = frappe.generate_hash(length=12)
+		frappe.cache.set_value(
+			f"crm_bulk_email_status:{job_token}",
+			{
+				"job_token": job_token,
+				"owner": current_user,
+				"total": len(matched_items),
+				"sent": 0,
+				"skipped": int(summary.get("skipped_not_in_file") or 0)
+				+ int(summary.get("skipped_duplicate") or 0)
+				+ int(summary.get("invalid_rows_count") or 0),
+				"failed": 0,
+				"processed": 0,
+				"done": False,
+				"errors": [],
+			},
+			expires_in_sec=3600,
+		)
+		frappe.enqueue(
+			"crm.api.daily_allocation._execute_personalized_bulk_email_job",
+			queue="long",
+			timeout=1800,
+			matched_items=matched_items,
+			user=current_user,
+			user_email=user_email,
+			user_fullname=user_fullname,
+			summary=summary,
+			batch_size=batch_size,
+			job_token=job_token,
+		)
+		resp = {
+			"success": True,
+			"queued": True,
+			"job_token": job_token,
+			"total": len(matched_items),
+			"sent": 0,
+			"skipped": int(summary.get("skipped_not_in_file") or 0)
+			+ int(summary.get("skipped_duplicate") or 0)
+			+ int(summary.get("invalid_rows_count") or 0),
+			"failed": 0,
+			"errors": [],
+			"message": _("Queued personalized bulk email for {0} matched recipient(s).").format(
+				len(matched_items)
+			),
+		}
+		if req_key:
+			frappe.cache.set_value(req_key, resp, expires_in_sec=300)
+		return resp
+
+	res = _execute_personalized_bulk_email_job(
+		matched_items=matched_items,
+		user=current_user,
+		user_email=user_email,
+		user_fullname=user_fullname,
+		summary=summary,
+		batch_size=batch_size,
+	)
+	res["queued"] = False
+	res["message"] = (
+		_("Queued personalized bulk email for {0} matched recipient(s).").format(res["sent"])
+		if res["sent"]
+		else _("No emails were queued.")
+	)
+	if req_key:
+		frappe.cache.set_value(req_key, res, expires_in_sec=300)
+	return res

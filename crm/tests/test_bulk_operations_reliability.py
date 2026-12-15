@@ -398,3 +398,192 @@ class TestBulkOperationsReliability(IntegrationTestCase):
 			get_bulk_email_status("nonexistent-token-xyz")
 		with self.assertRaises(frappe.DoesNotExistError):
 			get_bulk_email_queue_status("nonexistent-token-xyz")
+
+	def test_personalized_bulk_email_import_intersection_dedup_signature_and_security(self):
+		"""Personalized import sends only to CRM-selected intersection, deduplicates, appends signature once, and enforces permissions."""
+		import base64
+
+		from crm.api.daily_allocation import (
+			preview_personalized_bulk_email,
+			send_personalized_bulk_email,
+		)
+
+		c_alex = self._create_test_contact("Alex", f"alex.{frappe.generate_hash(length=5)}@example.com")
+		c_maria = self._create_test_contact("Maria", f"maria.{frappe.generate_hash(length=5)}@example.com")
+		c_john = self._create_test_contact("John", f"john.{frappe.generate_hash(length=5)}@example.com")
+		c_unselected = self._create_test_contact(
+			"Unselected", f"unselected.{frappe.generate_hash(length=5)}@example.com"
+		)
+
+		alex_email = frappe.db.get_value("Contact", c_alex, "email_id")
+		maria_email = frappe.db.get_value("Contact", c_maria, "email_id")
+		unselected_email = frappe.db.get_value("Contact", c_unselected, "email_id")
+
+		sig_table = '<table class="signature-shell"><tr><td>Best, Sam</td></tr></table>'
+		csv_text = (
+			"Email Address,Subject,Email Content\n"
+			f"  {alex_email.upper()}  ,Partnership Opportunity,Hi Alex first\n"
+			f"{alex_email},Duplicate Subject,Should be ignored\n"
+			f"{maria_email},AI Collaboration,<p>Hi Maria</p>{sig_table}\n"
+			f"{unselected_email},Should Not Send,Not selected in CRM\n"
+			"bad-email-address,Bad Row,Invalid email\n"
+		)
+		csv_b64 = base64.b64encode(csv_text.encode("utf-8")).decode("ascii")
+
+		# Missing mandatory columns raises ValidationError
+		bad_csv_b64 = base64.b64encode(b"Email Address,Subject\na@example.com,Hi\n").decode("ascii")
+		with self.assertRaises(frappe.ValidationError):
+			preview_personalized_bulk_email("Contact", [c_alex], bad_csv_b64, "missing.csv")
+
+		# Preview with strict intersection
+		with patch("crm.api.daily_allocation.get_clean_user_signature", return_value=sig_table):
+			preview = preview_personalized_bulk_email(
+				doctype="Contact",
+				names=[c_alex, c_maria, c_john],
+				file_content_b64=csv_b64,
+				filename="personalized.csv",
+			)
+
+		self.assertEqual(preview["summary"]["total_crm_selected"], 3)
+		self.assertEqual(preview["summary"]["matched_count"], 2)
+		self.assertEqual(preview["summary"]["skipped_not_in_file"], 1)  # c_john
+		self.assertEqual(preview["summary"]["skipped_duplicate"], 1)  # duplicate alex
+		self.assertEqual(preview["summary"]["invalid_rows_count"], 1)  # bad-email-address
+		self.assertEqual(preview["summary"]["not_in_crm_count"], 1)  # c_unselected
+
+		# Signature appended once to Alex, and not duplicated on Maria
+		by_email = {m["email"].lower(): m for m in preview["matched_preview"]}
+		self.assertEqual(by_email[alex_email.lower()]["subject"], "Partnership Opportunity")
+		self.assertEqual(by_email[alex_email.lower()]["content_with_signature"].count("signature-shell"), 1)
+		self.assertEqual(by_email[maria_email.lower()]["content_with_signature"].count("signature-shell"), 1)
+
+		# Another user cannot use this import_token
+		other_user = f"other_imp_{frappe.generate_hash(length=5)}@example.com"
+		if not frappe.db.exists("User", other_user):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": other_user,
+					"first_name": "Other",
+					"enabled": 1,
+					"send_welcome_email": 0,
+					"roles": [{"role": "Sales User"}],
+				}
+			).insert(ignore_permissions=True)
+
+		mock_acc = MagicMock()
+		frappe.set_user(other_user)
+		with (
+			patch(
+				"frappe.email.doctype.email_account.email_account.EmailAccount.find_outgoing",
+				return_value=mock_acc,
+			),
+			self.assertRaises(frappe.PermissionError),
+		):
+			send_personalized_bulk_email(
+				doctype="Contact",
+				names=[c_alex, c_maria],
+				import_token=preview["import_token"],
+			)
+
+		# Back to Administrator: send + duplicate request_id protection
+		frappe.set_user("Administrator")
+		req_id = f"pers-req-{frappe.generate_hash(length=6)}"
+		with (
+			patch(
+				"frappe.email.doctype.email_account.email_account.EmailAccount.find_outgoing",
+				return_value=mock_acc,
+			),
+			patch("crm.api.daily_allocation.get_clean_user_signature", return_value=sig_table),
+			patch("frappe.core.doctype.communication.communication.Communication.send_email") as mock_send,
+		):
+			send_res = send_personalized_bulk_email(
+				doctype="Contact",
+				names=[c_alex, c_maria, c_john],
+				import_token=preview["import_token"],
+				request_id=req_id,
+			)
+			self.assertTrue(send_res["success"])
+			self.assertEqual(send_res["sent"], 2)
+			self.assertEqual(mock_send.call_count, 2)
+
+			# Duplicate click with same request_id must not resend
+			dup_res = send_personalized_bulk_email(
+				doctype="Contact",
+				names=[c_alex, c_maria, c_john],
+				import_token=preview["import_token"],
+				request_id=req_id,
+			)
+			self.assertTrue(dup_res.get("duplicate"))
+			self.assertEqual(mock_send.call_count, 2)
+
+		# Verify each Contact got its own subject and non-duplicated signature, and c_john / c_unselected got none
+		self.assertEqual(
+			frappe.db.get_value("Communication", {"reference_name": c_alex}, "subject"),
+			"Partnership Opportunity",
+		)
+		self.assertEqual(
+			frappe.db.get_value("Communication", {"reference_name": c_maria}, "subject"),
+			"AI Collaboration",
+		)
+		self.assertIsNone(frappe.db.get_value("Communication", {"reference_name": c_john}, "name"))
+		self.assertIsNone(frappe.db.get_value("Communication", {"reference_name": c_unselected}, "name"))
+
+		# Guest rejected
+		frappe.set_user("Guest")
+		with self.assertRaises(frappe.PermissionError):
+			preview_personalized_bulk_email("Contact", [c_alex], csv_b64, "personalized.csv")
+		frappe.set_user("Administrator")
+
+	def test_personalized_bulk_email_xlsx_and_background_enqueue(self):
+		"""XLSX files parse with custom column mapping and >20 matched recipients enqueue onto long queue."""
+		import base64
+		import io
+
+		import openpyxl
+
+		from crm.api.daily_allocation import (
+			preview_personalized_bulk_email,
+			send_personalized_bulk_email,
+		)
+
+		contacts = [
+			self._create_test_contact(f"Xlsx{i}", f"xlsx{i}.{frappe.generate_hash(length=5)}@example.com")
+			for i in range(22)
+		]
+
+		wb = openpyxl.Workbook()
+		ws = wb.active
+		ws.append(["Recipient Email", "Custom Subject", "Body"])
+		for i, cid in enumerate(contacts):
+			email = frappe.db.get_value("Contact", cid, "email_id")
+			ws.append([email, f"Subj {i}", f"Hello user {i}"])
+		buf = io.BytesIO()
+		wb.save(buf)
+		xlsx_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+		preview = preview_personalized_bulk_email(
+			doctype="Contact",
+			names=contacts,
+			file_content_b64=xlsx_b64,
+			filename="bulk.xlsx",
+			column_map={"email": "Recipient Email", "subject": "Custom Subject", "content": "Body"},
+		)
+		self.assertEqual(preview["summary"]["matched_count"], 22)
+
+		mock_acc = MagicMock()
+		with (
+			patch(
+				"frappe.email.doctype.email_account.email_account.EmailAccount.find_outgoing",
+				return_value=mock_acc,
+			),
+			patch("frappe.enqueue") as mock_enqueue,
+		):
+			res = send_personalized_bulk_email(
+				doctype="Contact",
+				names=contacts,
+				import_token=preview["import_token"],
+			)
+			self.assertTrue(res["queued"])
+			self.assertEqual(res["total"], 22)
+			mock_enqueue.assert_called_once()
