@@ -1,18 +1,18 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-gradient-to-b from-[#faf8ff] via-white to-[#f7f5ff] dark:bg-surface-gray-9"
+    class="flex h-full flex-col overflow-y-auto bg-[#f8fafc] dark:bg-surface-gray-9"
   >
     <div class="space-y-5 p-6">
       <BitXhiftHubTabs active-tab="" />
 
-      <!-- Summary Cards (Subtle Lavender & Blue Gradients) -->
+      <!-- Summary Cards -->
       <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
         <router-link
           :to="{ name: 'BitXhiftProductLogins' }"
-          class="group flex items-center gap-4 rounded-2xl border border-purple-100/90 bg-gradient-to-br from-[#f4eeff] via-[#f8f5ff] to-white p-5 shadow-sm shadow-purple-500/5 transition-all hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md hover:shadow-purple-500/10 dark:border-purple-900/40 dark:bg-purple-950/20"
+          class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#0c3c78] bg-gradient-to-r from-[#eef5ff] to-white p-5 shadow-sm shadow-blue-900/5 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md hover:shadow-blue-900/10 dark:border-blue-900/40 dark:bg-blue-950/20"
         >
           <div
-            class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-purple-200/70 bg-purple-100/80 text-purple-600 shadow-2xs transition-transform group-hover:scale-105 dark:bg-purple-900/40 dark:text-purple-300"
+            class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#e0ecff] text-[#0c3c78] shadow-2xs transition-transform group-hover:scale-105 dark:bg-blue-900/40 dark:text-blue-300"
           >
             <span class="lucide-user size-6" />
           </div>
@@ -32,10 +32,10 @@
 
         <router-link
           :to="{ name: 'BitXhiftSubscriptions' }"
-          class="group flex items-center gap-4 rounded-2xl border border-indigo-100/90 bg-gradient-to-br from-[#eef4ff] via-[#f5f7ff] to-white p-5 shadow-sm shadow-indigo-500/5 transition-all hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md hover:shadow-indigo-500/10 dark:border-indigo-900/40 dark:bg-indigo-950/20"
+          class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-[#f1f5f9] to-white p-5 shadow-sm shadow-blue-900/5 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md hover:shadow-blue-900/10 dark:border-slate-700 dark:bg-slate-900/40"
         >
           <div
-            class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-indigo-100/80 text-indigo-600 shadow-2xs transition-transform group-hover:scale-105 dark:bg-indigo-900/40 dark:text-indigo-300"
+            class="flex size-12 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-100 text-[#0f3d7a] shadow-2xs transition-transform group-hover:scale-105 dark:bg-slate-800 dark:text-blue-300"
           >
             <span class="lucide-layers size-6" />
           </div>
@@ -58,12 +58,12 @@
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <!-- Recent Product Logins -->
         <section
-          class="rounded-2xl border border-purple-100/80 bg-white/95 p-5 shadow-sm shadow-purple-500/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+          class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
         >
           <div class="flex items-center justify-between pb-3.5">
             <div class="flex items-center gap-2.5">
               <div
-                class="flex size-7 items-center justify-center rounded-lg bg-purple-100/80 text-purple-600"
+                class="flex size-7 items-center justify-center rounded-lg bg-[#eef5ff] text-[#0c3c78]"
               >
                 <span class="lucide-user size-3.5" />
               </div>
@@ -75,7 +75,7 @@
             </div>
             <router-link
               :to="{ name: 'BitXhiftProductLogins' }"
-              class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-[#0c3c78] hover:text-[#092d5c]"
             >
               <span>{{ __('View All') }}</span>
               <span class="lucide-arrow-right size-3.5" />
@@ -86,11 +86,11 @@
             <table class="w-full text-left text-xs">
               <thead>
                 <tr
-                  class="border-b border-purple-100/70 text-[11px] font-medium text-slate-500 dark:border-outline-gray-7"
+                  class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-semibold text-slate-700 dark:border-outline-gray-7 dark:bg-surface-gray-9"
                 >
-                  <th class="py-2 pr-3">{{ __('Name') }}</th>
-                  <th class="py-2 pr-3">{{ __('Email') }}</th>
-                  <th class="py-2">{{ __('Sign In Date') }}</th>
+                  <th class="px-2 py-2">{{ __('Name') }}</th>
+                  <th class="px-2 py-2">{{ __('Email') }}</th>
+                  <th class="px-2 py-2">{{ __('Sign In Date') }}</th>
                 </tr>
               </thead>
               <tbody
@@ -99,17 +99,17 @@
                 <tr
                   v-for="item in DEMO_RECENT_LOGINS"
                   :key="item.email"
-                  class="transition-colors hover:bg-purple-50/30"
+                  class="transition-colors hover:bg-blue-50/40"
                 >
                   <td
-                    class="py-3 pr-3 font-semibold text-slate-900 dark:text-ink-white"
+                    class="px-2 py-3 font-semibold text-slate-900 dark:text-ink-white"
                   >
                     {{ item.name }}
                   </td>
-                  <td class="py-3 pr-3 text-slate-600 dark:text-ink-gray-4">
+                  <td class="px-2 py-3 text-slate-600 dark:text-ink-gray-4">
                     {{ item.email }}
                   </td>
-                  <td class="py-3 text-slate-500 dark:text-ink-gray-4">
+                  <td class="px-2 py-3 text-slate-500 dark:text-ink-gray-4">
                     {{ item.signInDate }}
                   </td>
                 </tr>
@@ -120,12 +120,12 @@
 
         <!-- Recent Subscriptions -->
         <section
-          class="rounded-2xl border border-purple-100/80 bg-white/95 p-5 shadow-sm shadow-purple-500/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+          class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
         >
           <div class="flex items-center justify-between pb-3.5">
             <div class="flex items-center gap-2.5">
               <div
-                class="flex size-7 items-center justify-center rounded-lg bg-indigo-100/80 text-indigo-600"
+                class="flex size-7 items-center justify-center rounded-lg bg-[#eef5ff] text-[#0c3c78]"
               >
                 <span class="lucide-layers size-3.5" />
               </div>
@@ -137,7 +137,7 @@
             </div>
             <router-link
               :to="{ name: 'BitXhiftSubscriptions' }"
-              class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-[#0c3c78] hover:text-[#092d5c]"
             >
               <span>{{ __('View All') }}</span>
               <span class="lucide-arrow-right size-3.5" />
@@ -148,11 +148,11 @@
             <table class="w-full text-left text-xs">
               <thead>
                 <tr
-                  class="border-b border-purple-100/70 text-[11px] font-medium text-slate-500 dark:border-outline-gray-7"
+                  class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-semibold text-slate-700 dark:border-outline-gray-7 dark:bg-surface-gray-9"
                 >
-                  <th class="py-2 pr-3">{{ __('Company Name') }}</th>
-                  <th class="py-2 pr-3">{{ __('Plan') }}</th>
-                  <th class="py-2">{{ __('Subscription Date') }}</th>
+                  <th class="px-2 py-2">{{ __('Company Name') }}</th>
+                  <th class="px-2 py-2">{{ __('Plan') }}</th>
+                  <th class="px-2 py-2">{{ __('Subscription Date') }}</th>
                 </tr>
               </thead>
               <tbody
@@ -161,14 +161,14 @@
                 <tr
                   v-for="sub in DEMO_RECENT_SUBSCRIPTIONS"
                   :key="sub.company"
-                  class="transition-colors hover:bg-purple-50/30"
+                  class="transition-colors hover:bg-blue-50/40"
                 >
                   <td
-                    class="py-3 pr-3 font-semibold text-slate-900 dark:text-ink-white"
+                    class="px-2 py-3 font-semibold text-slate-900 dark:text-ink-white"
                   >
                     {{ sub.company }}
                   </td>
-                  <td class="py-3 pr-3">
+                  <td class="px-2 py-3">
                     <span
                       class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                       :class="sub.planClass"
@@ -176,7 +176,7 @@
                       {{ sub.plan }}
                     </span>
                   </td>
-                  <td class="py-3 text-slate-500 dark:text-ink-gray-4">
+                  <td class="px-2 py-3 text-slate-500 dark:text-ink-gray-4">
                     {{ sub.subscriptionDate }}
                   </td>
                 </tr>
@@ -220,19 +220,19 @@ const DEMO_RECENT_SUBSCRIPTIONS = [
   {
     company: 'Acme Tech Solutions',
     plan: 'Professional',
-    planClass: 'bg-purple-100 text-purple-700',
+    planClass: 'bg-blue-50 text-[#0c3c78] border border-blue-200/70',
     subscriptionDate: 'Dec 10, 2026',
   },
   {
     company: 'Innova AI Ltd.',
     plan: 'Enterprise',
-    planClass: 'bg-blue-100 text-blue-700',
+    planClass: 'bg-sky-100/80 text-[#0369a1] border border-sky-200/70',
     subscriptionDate: 'Dec 9, 2026',
   },
   {
     company: 'Digitex Solutions',
     plan: 'Professional',
-    planClass: 'bg-purple-100 text-purple-700',
+    planClass: 'bg-blue-50 text-[#0c3c78] border border-blue-200/70',
     subscriptionDate: 'Dec 8, 2026',
   },
 ]

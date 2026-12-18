@@ -1,28 +1,28 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-gradient-to-b from-[#faf8ff] via-white to-[#f7f5ff] dark:bg-surface-gray-9"
+    class="flex h-full flex-col overflow-y-auto bg-[#f8fafc] dark:bg-surface-gray-9"
   >
     <div class="flex flex-1 flex-col space-y-5 p-6">
       <BitXhiftHubTabs active-tab="product-logins" />
 
-      <!-- Premium Centered Empty State (No table columns, search, filters, or sample records) -->
+      <!-- Centered Empty State (No table columns, search, filters, or sample records) -->
       <div
-        class="relative flex flex-1 min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-purple-100/90 bg-white/95 p-10 text-center shadow-sm shadow-purple-500/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="relative flex flex-1 min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <svg
-          class="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-35"
+          class="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-55"
           viewBox="0 0 800 120"
           fill="none"
           aria-hidden="true"
         >
           <path
             d="M0 70 C 200 20, 400 110, 600 50 C 700 20, 760 45, 800 30 L 800 120 L 0 120 Z"
-            fill="#f3e8ff"
+            fill="#e8f1fd"
           />
         </svg>
 
         <div
-          class="relative flex size-14 items-center justify-center rounded-2xl border border-purple-200/70 bg-gradient-to-br from-purple-100 to-violet-50 text-purple-600 shadow-sm shadow-purple-500/10"
+          class="relative flex size-14 items-center justify-center rounded-2xl border border-blue-200/70 bg-[#eef5ff] text-[#0c3c78] shadow-xs"
         >
           <span class="lucide-user size-7" />
         </div>
