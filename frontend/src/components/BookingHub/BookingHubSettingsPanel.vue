@@ -1,14 +1,14 @@
 <template>
   <aside
-    class="w-full shrink-0 border-t border-gray-200 bg-white dark:border-surface-gray-7 dark:bg-surface-gray-8 xl:w-[320px] xl:border-l xl:border-t-0"
+    class="w-full shrink-0 border-t border-slate-200/90 bg-white shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8 xl:w-[340px] xl:border-l xl:border-t-0"
   >
     <!-- Panel Header -->
     <div
-      class="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-surface-gray-7"
+      class="flex items-center justify-between border-b border-slate-200/80 bg-white px-5 py-4 dark:border-surface-gray-7"
     >
       <div class="flex items-center gap-2">
         <svg
-          class="size-4.5 text-gray-700 dark:text-ink-white"
+          class="size-4.5 text-[#0f3d7a] dark:text-blue-400"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -19,7 +19,7 @@
             d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
           />
         </svg>
-        <h2 class="text-sm font-bold text-gray-900 dark:text-ink-white">
+        <h2 class="text-sm font-bold text-[#0b1f3a] dark:text-ink-white">
           {{ __('Booking Hub Settings') }}
         </h2>
       </div>
@@ -32,11 +32,11 @@
       </button>
     </div>
 
-    <div class="divide-y divide-gray-100 dark:divide-surface-gray-7">
+    <div class="divide-y divide-slate-200/70 dark:divide-surface-gray-7">
       <!-- 1. Website Sources -->
       <div class="p-4">
         <div class="mb-3 flex items-start gap-2.5">
-          <span class="mt-0.5 text-gray-500">
+          <span class="mt-0.5 text-[#0f3d7a]">
             <svg
               class="size-4"
               viewBox="0 0 24 24"
@@ -69,7 +69,7 @@
           >
             <div class="flex min-w-0 items-center gap-2">
               <div
-                class="flex size-6 shrink-0 items-center justify-center rounded-md text-[11px] font-black"
+                class="flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[11px] font-black shadow-2xs"
                 :class="getSourceLogoConfig(src).bgClass"
               >
                 {{ getSourceLogoConfig(src).letter }}
@@ -92,7 +92,7 @@
               :aria-checked="Boolean(src.is_active)"
               :disabled="!canManage"
               class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50"
-              :class="src.is_active ? 'bg-purple-600' : 'bg-gray-200'"
+              :class="src.is_active ? 'bg-[#0f3d7a]' : 'bg-gray-200'"
               @click="$emit('toggle-source', src)"
             >
               <span
@@ -109,7 +109,7 @@
         >
           <button
             type="button"
-            class="font-semibold text-purple-600 hover:text-purple-700"
+            class="font-semibold text-[#0f3d7a] hover:text-[#0c3163]"
             @click="$emit('add-source')"
           >
             + {{ __('Add Source') }}
@@ -126,7 +126,7 @@
       <!-- 2. Booking Permissions (Administrator Only) -->
       <div class="p-4">
         <div class="mb-3 flex items-start gap-2.5">
-          <span class="mt-0.5 text-gray-500">
+          <span class="mt-0.5 text-[#0f3d7a]">
             <svg
               class="size-4"
               viewBox="0 0 24 24"
@@ -158,7 +158,7 @@
             <select
               :value="settings.view_bookings"
               :disabled="!canAdmin"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('view_bookings', $event.target.value)"
             >
               <option value="All CRM Users">{{ __('All CRM Users') }}</option>
@@ -177,7 +177,7 @@
             <select
               :value="settings.manage_bookings"
               :disabled="!canAdmin"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('manage_bookings', $event.target.value)"
             >
               <option value="Manager & Administrator">
@@ -196,7 +196,7 @@
             <select
               :value="settings.delete_bookings"
               :disabled="!canAdmin"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('delete_bookings', $event.target.value)"
             >
               <option value="Administrator Only">
@@ -213,7 +213,7 @@
       <!-- 3. Booking Preferences -->
       <div class="p-4">
         <div class="mb-3 flex items-start gap-2.5">
-          <span class="mt-0.5 text-gray-500">
+          <span class="mt-0.5 text-[#0f3d7a]">
             <svg
               class="size-4"
               viewBox="0 0 24 24"
@@ -245,7 +245,7 @@
             <select
               :value="settings.timezone"
               :disabled="!canManage"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('timezone', $event.target.value)"
             >
               <option value="Asia/Kolkata">Asia/Kolkata (GMT+05:30)</option>
@@ -261,7 +261,7 @@
             <select
               :value="settings.date_format"
               :disabled="!canManage"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('date_format', $event.target.value)"
             >
               <option value="MMM DD, YYYY">Dec 31, 2026 (MMM DD, YYYY)</option>
@@ -275,7 +275,7 @@
       <!-- 4. Data & Deletion Behavior -->
       <div class="p-4">
         <div class="mb-3 flex items-start gap-2.5">
-          <span class="mt-0.5 text-gray-500">
+          <span class="mt-0.5 text-[#0f3d7a]">
             <svg
               class="size-4"
               viewBox="0 0 24 24"
@@ -310,7 +310,7 @@
             <select
               :value="settings.delete_behavior"
               :disabled="!canAdmin"
-              class="w-36 rounded-lg border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 focus:border-purple-500 focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-[156px] rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-[#0f3d7a] focus:outline-none disabled:opacity-60 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="onSettingChange('delete_behavior', $event.target.value)"
             >
               <option value="Soft Delete">Soft Delete (Recommended)</option>

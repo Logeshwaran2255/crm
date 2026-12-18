@@ -45,7 +45,7 @@ export function getSourceLogoConfig(source) {
   const name = (source?.source_name || '').trim().toLowerCase()
   if (name.includes('smrikaam')) {
     return {
-      bgClass: 'bg-purple-600 text-white',
+      bgClass: 'bg-[#1d54b8] text-white',
       letter: 'S',
     }
   }
