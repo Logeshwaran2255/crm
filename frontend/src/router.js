@@ -140,6 +140,21 @@ const routes = [
     component: () => import('@/pages/BookingHub.vue'),
   },
   {
+    path: '/bitxhift-hub',
+    name: 'BitXhift Hub',
+    component: () => import('@/pages/BitXhiftHub.vue'),
+  },
+  {
+    path: '/bitxhift-hub/product-logins',
+    name: 'BitXhiftProductLogins',
+    component: () => import('@/pages/BitXhiftProductLogins.vue'),
+  },
+  {
+    path: '/bitxhift-hub/subscriptions',
+    name: 'BitXhiftSubscriptions',
+    component: () => import('@/pages/BitXhiftSubscriptions.vue'),
+  },
+  {
     path: '/booking-hub/source/:sourceId',
     name: 'BookingHubSource',
     component: () => import('@/pages/BookingHubSource.vue'),

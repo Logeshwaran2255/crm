@@ -217,12 +217,24 @@
                       :route="link.to"
                       :label="__(link.label)"
                       :active="activeItem === link.key"
+                      :class="
+                        link.key === 'BitXhift Hub' &&
+                        activeItem === 'BitXhift Hub'
+                          ? '!bg-gradient-to-r !from-purple-600 !to-violet-600 !text-white shadow-sm shadow-purple-500/20 [&_span]:!text-white [&_svg]:!text-white'
+                          : ''
+                      "
                       @click="selectItem($event, link.key)"
                     >
                       <template #prefix>
                         <Icon
                           :icon="link.icon"
-                          class="size-4 text-ink-gray-7"
+                          class="size-4"
+                          :class="
+                            link.key === 'BitXhift Hub' &&
+                            activeItem === 'BitXhift Hub'
+                              ? '!text-white'
+                              : 'text-ink-gray-7'
+                          "
                         />
                       </template>
                       <Tooltip
@@ -390,6 +402,7 @@ import DialpadIcon from '@/components/Icons/DialpadIcon.vue'
 import FileSpreadsheetIcon from '@/components/Icons/FileSpreadsheetIcon.vue'
 import CalendarIcon from '@/components/Icons/CalendarIcon.vue'
 import LucideLayoutDashboard from '~icons/lucide/layout-dashboard'
+import LucideLayers from '~icons/lucide/layers'
 import CollapseSidebar from '@/components/Icons/CollapseSidebar.vue'
 import NotificationsIcon from '@/components/Icons/NotificationsIcon.vue'
 import HelpIcon from '@/components/Icons/HelpIcon.vue'
@@ -539,6 +552,12 @@ const groupedSections = computed(() => [
         to: { name: 'Booking Hub' },
       },
       {
+        label: 'BitXhift Hub',
+        icon: LucideLayers,
+        key: 'BitXhift Hub',
+        to: { name: 'BitXhift Hub' },
+      },
+      {
         label: 'Calling',
         icon: PhoneIcon,
         key: 'Calling',
@@ -635,6 +654,8 @@ function getIcon(routeName, icon) {
       return PhoneIcon
     case 'Booking Hub':
       return CalendarIcon
+    case 'BitXhift Hub':
+      return LucideLayers
     case 'DialPad':
     case 'Dial Pad':
       return DialpadIcon
@@ -662,6 +683,8 @@ function currentRouteKey() {
     BookingDetail: 'Booking Hub',
     BookingHubSource: 'Booking Hub',
     CandidateApplicationDetail: 'Booking Hub',
+    BitXhiftProductLogins: 'BitXhift Hub',
+    BitXhiftSubscriptions: 'BitXhift Hub',
     DataImport: 'Data Imports',
     NewDataImport: 'Data Imports',
   }
@@ -696,6 +719,9 @@ function ensureActiveSectionOpened() {
     'BookingHubSource',
     'BookingDetail',
     'CandidateApplicationDetail',
+    'BitXhift Hub',
+    'BitXhiftProductLogins',
+    'BitXhiftSubscriptions',
     'DialPad',
     'Calling',
   ]
