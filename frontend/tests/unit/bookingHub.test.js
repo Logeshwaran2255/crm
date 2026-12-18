@@ -54,7 +54,7 @@ describe('bookingHub utils', () => {
       expect(isWorkforceSource(bitxhift)).toBe(false)
 
       expect(getSourceLogoConfig(smrikaam)).toEqual({
-        bgClass: 'bg-purple-600 text-white',
+        bgClass: 'bg-[#1d54b8] text-white',
         letter: 'S',
       })
       expect(getSourceLogoConfig(bitxhift)).toEqual({

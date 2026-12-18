@@ -1,41 +1,58 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9 xl:flex-row xl:overflow-hidden"
+    class="flex h-full flex-col overflow-y-auto bg-[#f8fafc] dark:bg-surface-gray-9 xl:flex-row xl:overflow-hidden"
   >
     <!-- Main Left/Center Workspace -->
-    <div class="flex-1 min-w-0 overflow-y-auto">
-      <div class="space-y-5 p-6">
+    <div class="relative flex-1 min-w-0 overflow-y-auto">
+      <div class="relative space-y-5 p-6">
         <!-- 1. Top Header -->
         <header class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1
-              class="text-2xl font-bold tracking-tight text-gray-900 dark:text-ink-white"
+          <div class="flex items-center gap-3.5">
+            <div
+              class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#0a3b7a] text-white shadow-sm shadow-blue-950/20"
             >
-              {{ __('Booking Hub') }}
-            </h1>
-            <p class="mt-0.5 text-xs text-gray-500 dark:text-ink-gray-4">
-              {{
-                __(
-                  'Manage and track all website bookings and enquiries in one place.',
-                )
-              }}
-            </p>
+              <svg
+                class="size-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div>
+              <h1
+                class="text-2xl font-bold tracking-tight text-[#0b1f3a] dark:text-ink-white"
+              >
+                {{ __('Booking Hub') }}
+              </h1>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-ink-gray-4">
+                {{
+                  __(
+                    'Manage and track all website bookings and enquiries in one place.',
+                  )
+                }}
+              </p>
+            </div>
           </div>
 
           <div class="flex items-center gap-2.5">
             <!-- View Calendar Button -->
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-white"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm shadow-blue-900/5 transition hover:border-blue-200 hover:bg-blue-50/40 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-white"
               :class="{
-                'border-purple-300 bg-purple-50 text-purple-700':
-                  showCalendarView,
+                'border-blue-300 bg-blue-50 text-[#0f3d7a]': showCalendarView,
               }"
               @click="showCalendarView = !showCalendarView"
             >
               <svg
-                class="size-4 text-gray-500"
-                :class="{ 'text-purple-600': showCalendarView }"
+                class="size-4 text-slate-500"
+                :class="{ 'text-[#0f3d7a]': showCalendarView }"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -54,7 +71,7 @@
             <!-- Settings Button -->
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-purple-700"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-[#0a3b7a] px-4 py-2 text-xs font-semibold text-white shadow-md shadow-blue-950/25 transition hover:bg-[#082f63]"
               @click="showSettingsPanel = !showSettingsPanel"
             >
               <svg
@@ -87,14 +104,14 @@
 
         <!-- Default Booking Hub Workspace -->
         <template v-else>
-          <!-- 2. Summary Metric Cards (4 Cards) -->
-          <div class="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <!-- 2. Summary Metric Cards -->
+          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <!-- Total Bookings -->
             <div
-              class="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+              class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#1d4ed8] bg-gradient-to-r from-[#eef5ff] to-white p-4 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
             >
               <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/70 bg-[#e0ecff] text-[#1d4ed8] dark:bg-blue-950 dark:text-blue-400"
               >
                 <svg
                   class="size-5"
@@ -109,14 +126,14 @@
                   <line x1="3" y1="10" x2="21" y2="10" />
                 </svg>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div
-                  class="text-xs font-medium text-gray-500 dark:text-ink-gray-4"
+                  class="truncate text-xs font-medium text-slate-600 dark:text-ink-gray-4"
                 >
                   {{ __('Total Bookings') }}
                 </div>
                 <div
-                  class="text-2xl font-bold text-gray-900 dark:text-ink-white"
+                  class="text-2xl font-bold tracking-tight text-slate-900 dark:text-ink-white"
                 >
                   {{ metrics.total_bookings }}
                 </div>
@@ -125,10 +142,10 @@
 
             <!-- New Bookings -->
             <div
-              class="flex items-center gap-3.5 rounded-2xl border border-purple-100 bg-purple-50/40 p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+              class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#2563eb] bg-gradient-to-r from-[#eef5ff] to-white p-4 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
             >
               <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-purple-100 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/70 bg-[#e0ecff] text-[#1d4ed8] dark:bg-blue-950 dark:text-blue-400"
               >
                 <svg
                   class="size-5"
@@ -142,14 +159,14 @@
                   />
                 </svg>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div
-                  class="text-xs font-medium text-gray-500 dark:text-ink-gray-4"
+                  class="truncate text-xs font-medium text-slate-600 dark:text-ink-gray-4"
                 >
                   {{ __('New Bookings') }}
                 </div>
                 <div
-                  class="text-2xl font-bold text-gray-900 dark:text-ink-white"
+                  class="text-2xl font-bold tracking-tight text-slate-900 dark:text-ink-white"
                 >
                   {{ metrics.new_bookings }}
                 </div>
@@ -158,10 +175,10 @@
 
             <!-- Confirmed -->
             <div
-              class="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+              class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#10b981] bg-gradient-to-r from-[#ecfdf5] to-white p-4 shadow-sm shadow-emerald-500/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
             >
               <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-600 dark:bg-green-950 dark:text-green-400"
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/70 bg-[#d1fae5] text-[#059669] dark:bg-green-950 dark:text-green-400"
               >
                 <svg
                   class="size-5"
@@ -174,14 +191,14 @@
                   <polyline points="9 12 11 14 15 10" />
                 </svg>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div
-                  class="text-xs font-medium text-gray-500 dark:text-ink-gray-4"
+                  class="truncate text-xs font-medium text-slate-600 dark:text-ink-gray-4"
                 >
                   {{ __('Confirmed') }}
                 </div>
                 <div
-                  class="text-2xl font-bold text-gray-900 dark:text-ink-white"
+                  class="text-2xl font-bold tracking-tight text-slate-900 dark:text-ink-white"
                 >
                   {{ metrics.confirmed_appointments }}
                 </div>
@@ -190,10 +207,10 @@
 
             <!-- Cancelled -->
             <div
-              class="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+              class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#ef4444] bg-gradient-to-r from-[#fef2f2] to-white p-4 shadow-sm shadow-rose-500/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
             >
               <div
-                class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500 dark:bg-rose-950 dark:text-rose-400"
+                class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-rose-200/70 bg-[#fee2e2] text-[#dc2626] dark:bg-rose-950 dark:text-rose-400"
               >
                 <svg
                   class="size-5"
@@ -207,14 +224,14 @@
                   <line x1="9" y1="9" x2="15" y2="15" />
                 </svg>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div
-                  class="text-xs font-medium text-gray-500 dark:text-ink-gray-4"
+                  class="truncate text-xs font-medium text-slate-600 dark:text-ink-gray-4"
                 >
                   {{ __('Cancelled') }}
                 </div>
                 <div
-                  class="text-2xl font-bold text-gray-900 dark:text-ink-white"
+                  class="text-2xl font-bold tracking-tight text-slate-900 dark:text-ink-white"
                 >
                   {{ metrics.cancelled_appointments }}
                 </div>
@@ -224,28 +241,51 @@
 
           <!-- 3. Website Sources Section (4 Cards in a row on desktop) -->
           <div>
-            <div class="mb-3">
-              <h2 class="text-sm font-bold text-gray-900 dark:text-ink-white">
-                {{ __('Website Sources') }}
-              </h2>
-              <p class="text-xs text-gray-500 dark:text-ink-gray-4">
-                {{ __('Manage and view appointment bookings from your websites.') }}
-              </p>
+            <div class="mb-3 flex items-center gap-2.5">
+              <div
+                class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-blue-100/80 text-[#0f3d7a]"
+              >
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="2" y1="12" x2="22" y2="12" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h2
+                  class="text-sm font-bold text-slate-900 dark:text-ink-white"
+                >
+                  {{ __('Website Sources') }}
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-ink-gray-4">
+                  {{
+                    __(
+                      'Manage and view appointment bookings from your websites.',
+                    )
+                  }}
+                </p>
+              </div>
             </div>
 
-            <div
-              class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
-            >
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
               <div
                 v-for="s in sources"
                 :key="s.source_id"
-                class="group cursor-pointer rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:border-gray-200 hover:shadow-md dark:border-surface-gray-7 dark:bg-surface-gray-8"
+                class="group cursor-pointer rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-sm shadow-blue-900/5 transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md hover:shadow-blue-900/10 dark:border-surface-gray-7 dark:bg-surface-gray-8"
                 @click="navigateToSource(s.source_id)"
               >
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex min-w-0 items-center gap-2.5">
                     <div
-                      class="flex size-9 shrink-0 items-center justify-center rounded-xl shadow-sm"
+                      class="flex size-9 shrink-0 items-center justify-center rounded-[10px] shadow-sm"
                       :class="getSourceLogoConfig(s).bgClass"
                     >
                       <span class="text-base font-black tracking-tighter">{{
@@ -278,22 +318,26 @@
                   class="mt-4 flex items-center justify-between border-t border-gray-50 pt-3 dark:border-surface-gray-7/60"
                 >
                   <div class="flex items-center gap-4 text-xs">
-                    <div>
-                      <span class="text-gray-400">{{ __('Total') }} </span>
-                      <span class="font-bold text-gray-900 dark:text-ink-white">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-slate-500">{{ __('Total') }}</span>
+                      <span
+                        class="font-bold text-[#0b1f3a] dark:text-ink-white"
+                      >
                         {{ s.total_bookings || 0 }}
                       </span>
                     </div>
-                    <div>
-                      <span class="text-gray-400">{{ __('New') }} </span>
-                      <span class="font-bold text-gray-900 dark:text-ink-white">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-slate-500">{{ __('New') }}</span>
+                      <span
+                        class="font-bold text-[#0b1f3a] dark:text-ink-white"
+                      >
                         {{ s.new_bookings || 0 }}
                       </span>
                     </div>
                   </div>
 
                   <span
-                    class="text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-gray-900 dark:group-hover:text-ink-white"
+                    class="font-semibold text-[#0f3d7a] transition group-hover:translate-x-0.5 dark:group-hover:text-ink-white"
                   >
                     →
                   </span>
@@ -304,22 +348,23 @@
 
           <!-- 4. Recent Bookings Section -->
           <div
-            class="rounded-2xl border border-gray-100 bg-white shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+            class="rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
           >
             <!-- Controls Bar -->
             <div
-              class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4 dark:border-surface-gray-7"
+              class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 p-4 dark:border-surface-gray-7"
             >
               <div class="flex flex-wrap items-center gap-2.5">
+                <span class="lucide-list size-4 text-[#0f3d7a]" />
                 <h2
-                  class="text-sm font-bold text-gray-900 dark:text-ink-white"
+                  class="text-sm font-bold text-slate-900 dark:text-ink-white"
                 >
                   {{ __('Recent Bookings') }}
                 </h2>
 
                 <span
                   v-if="selectedDateFilter"
-                  class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#0f3d7a]"
                 >
                   <span>{{
                     formatBookingDate(
@@ -329,7 +374,7 @@
                   }}</span>
                   <button
                     type="button"
-                    class="rounded-full px-1 hover:bg-purple-200"
+                    class="rounded-full px-1 hover:bg-blue-200"
                     title="Clear date filter"
                     @click="clearDateFilter"
                   >
@@ -342,7 +387,7 @@
                 <!-- Source Filter Dropdown -->
                 <select
                   v-model="selectedSourceFilter"
-                  class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm focus:border-purple-500 focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+                  class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm focus:border-[#0f3d7a] focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
                   @change="onFilterChange"
                 >
                   <option
@@ -372,7 +417,7 @@
                     v-model="searchQuery"
                     type="text"
                     placeholder="Search bookings..."
-                    class="w-48 rounded-xl border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-xs text-gray-900 placeholder-gray-400 shadow-sm focus:border-purple-500 focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+                    class="w-48 rounded-xl border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-xs text-gray-900 placeholder-gray-400 shadow-sm focus:border-[#0f3d7a] focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
                     @input="onSearch"
                   />
                 </div>
@@ -380,11 +425,11 @@
                 <!-- Export Button -->
                 <button
                   type="button"
-                  class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm shadow-blue-900/5 transition hover:border-blue-200 hover:bg-blue-50/50 dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
                   @click="exportCsv"
                 >
                   <svg
-                    class="size-3.5 text-gray-500"
+                    class="size-3.5 text-[#0f3d7a]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -413,7 +458,7 @@
               <div class="relative" v-if="canManageBookings">
                 <select
                   v-model="bulkStatusChoice"
-                  class="rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 focus:outline-none"
+                  class="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-[#0f3d7a] focus:outline-none"
                   @change="applyBulkStatus"
                 >
                   <option value="" disabled>{{ __('Change status') }}</option>
@@ -448,13 +493,13 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead
-                  class="border-b border-gray-100 bg-gray-50/50 text-[11px] font-semibold text-gray-500 dark:border-surface-gray-7 dark:bg-surface-gray-9"
+                  class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-bold text-[#0f172a] dark:border-surface-gray-7 dark:bg-surface-gray-9"
                 >
                   <tr>
                     <th class="py-3 pl-4 pr-2">
                       <input
                         type="checkbox"
-                        class="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                        class="rounded border-gray-300 text-[#0f3d7a] focus:ring-[#0f3d7a]"
                         :checked="allVisibleSelected"
                         @change="toggleSelectAll"
                       />
@@ -478,20 +523,20 @@
                     :key="b.name"
                     class="transition hover:bg-gray-50/60 dark:hover:bg-surface-gray-7/40"
                     :class="{
-                      'bg-purple-50/30': selectedBookingIds.includes(b.name),
+                      'bg-blue-50/40': selectedBookingIds.includes(b.name),
                     }"
                   >
                     <td class="py-3 pl-4 pr-2">
                       <input
                         type="checkbox"
-                        class="rounded border-gray-300 text-purple-600 focus:ring-purple-500"
+                        class="rounded border-gray-300 text-[#0f3d7a] focus:ring-[#0f3d7a]"
                         :checked="selectedBookingIds.includes(b.name)"
                         @change="toggleRowSelection(b.name)"
                       />
                     </td>
 
                     <td
-                      class="px-3 py-3 font-semibold text-gray-900 dark:text-ink-white"
+                      class="px-3 py-3 font-semibold text-[#0b1f3a] dark:text-ink-white"
                     >
                       {{ b.customer_name }}
                     </td>
@@ -540,9 +585,9 @@
                       </div>
                     </td>
 
-                    <td class="px-3 py-3">
+                    <td class="px-3 py-3 align-middle">
                       <span
-                        class="inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                        class="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap"
                         :class="sourceBadgeClass(b.source_name || b.source)"
                       >
                         {{ b.source_name || b.source }}
@@ -563,7 +608,7 @@
                         <button
                           type="button"
                           title="View details"
-                          class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-surface-gray-7"
+                          class="rounded-lg p-1 text-slate-600 hover:bg-blue-50 hover:text-[#0f3d7a] dark:hover:bg-surface-gray-7"
                           @click="openRowDetail(b)"
                         >
                           <svg
@@ -582,7 +627,7 @@
                         <button
                           type="button"
                           title="Edit booking"
-                          class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-surface-gray-7"
+                          class="rounded-lg p-1 text-slate-600 hover:bg-blue-50 hover:text-[#0f3d7a] dark:hover:bg-surface-gray-7"
                           @click="openRowDetail(b)"
                         >
                           <svg
@@ -601,7 +646,7 @@
                         <button
                           type="button"
                           title="More actions"
-                          class="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-surface-gray-7"
+                          class="rounded-lg p-1 text-slate-600 hover:bg-blue-50 hover:text-[#0f3d7a] dark:hover:bg-surface-gray-7"
                           @click.stop="
                             openActionMenuId =
                               openActionMenuId === b.name ? '' : b.name
@@ -695,7 +740,7 @@
                     class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
                     :class="
                       currentPage === p
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-[#0f3d7a] text-white'
                         : 'border border-gray-200 text-gray-600 hover:bg-gray-50'
                     "
                     @click="goToPage(p)"
@@ -1184,36 +1229,36 @@ function openRowDetail(booking) {
 function sourceBadgeClass(name) {
   const n = (name || '').toLowerCase()
   if (n.includes('workforce') || n.includes('staffing')) {
-    return 'bg-gray-100 text-gray-800 border border-gray-200 dark:bg-gray-800 dark:text-gray-200'
+    return 'bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-gray-800 dark:text-gray-200'
   }
   if (n.includes('smrikaam')) {
-    return 'bg-purple-50 text-purple-700 border border-purple-100 dark:bg-purple-950 dark:text-purple-300'
+    return 'bg-[#e0ebff] text-[#1e40af] border border-blue-200/80 dark:bg-blue-950 dark:text-blue-300'
   }
   if (n.includes('bitxhift')) {
-    return 'bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-950 dark:text-blue-300'
+    return 'bg-blue-50 text-blue-700 border border-blue-200/70 dark:bg-blue-950 dark:text-blue-300'
   }
-  return 'bg-gray-100 text-gray-700 border border-gray-200 dark:bg-gray-800 dark:text-gray-300'
+  return 'bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-gray-800 dark:text-gray-300'
 }
 
 function statusBadgeClass(status) {
   switch (status) {
     case 'Connected':
-      return 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+      return 'bg-emerald-100/90 text-emerald-700 border border-emerald-200/70 dark:bg-emerald-950 dark:text-emerald-300'
     case 'Testing':
-      return 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+      return 'bg-blue-100/90 text-blue-700 border border-blue-200/70 dark:bg-blue-950 dark:text-blue-300'
     case 'Connection Failed':
-      return 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300'
+      return 'bg-rose-100/90 text-rose-700 border border-rose-200/70 dark:bg-rose-950 dark:text-rose-300'
     case 'Inactive':
-      return 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+      return 'bg-slate-100 text-slate-700 border border-slate-200/70 dark:bg-gray-800 dark:text-gray-300'
     default:
-      return 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+      return 'bg-amber-100/90 text-amber-700 border border-amber-200/70 dark:bg-amber-950 dark:text-amber-300'
   }
 }
 
 function bookingStatusBadgeClass(status) {
   switch (status) {
     case 'New':
-      return 'bg-purple-50 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+      return 'bg-[#dbeafe] text-[#1d4ed8] border border-blue-200/70 dark:bg-blue-950 dark:text-blue-300'
     case 'Upcoming':
       return 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300'
     case 'Confirmed':
