@@ -1,7 +1,11 @@
 <template>
-  <div class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9">
+  <div
+    class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9"
+  >
     <!-- Header -->
-    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-2 px-6 py-4 dark:border-outline-gray-7">
+    <header
+      class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-2 px-6 py-4 dark:border-outline-gray-7"
+    >
       <div class="flex items-center gap-3">
         <router-link
           to="/booking-hub"
@@ -14,7 +18,11 @@
             {{ __('Manage Website Sources') }}
           </h1>
           <p class="text-xs text-ink-gray-5">
-            {{ __('Configure website connections, security credentials, and integration settings') }}
+            {{
+              __(
+                'Configure website connections, security credentials, and integration settings',
+              )
+            }}
           </p>
         </div>
       </div>
@@ -32,7 +40,13 @@
           class="flex size-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm hover:bg-gray-50 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-white"
           @click="fetchSources"
         >
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            class="size-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <polyline points="23 4 23 10 17 10" />
             <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
           </svg>
@@ -43,9 +57,18 @@
     <!-- Content -->
     <div class="p-6">
       <div v-if="loading" class="flex h-64 items-center justify-center">
-        <svg class="size-8 animate-spin text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <svg
+          class="size-8 animate-spin text-indigo-600"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+        >
           <circle cx="12" cy="12" r="10" stroke-width="4" class="opacity-25" />
-          <path d="M4 12a8 8 0 018-8v8H4z" class="opacity-75" fill="currentColor" />
+          <path
+            d="M4 12a8 8 0 018-8v8H4z"
+            class="opacity-75"
+            fill="currentColor"
+          />
         </svg>
       </div>
 
@@ -60,25 +83,38 @@
             <div class="flex items-start gap-3.5">
               <div
                 class="flex size-11 items-center justify-center rounded-2xl font-black text-white"
-                :class="s.source_name.toLowerCase().includes('smrikaam') ? 'bg-gradient-to-br from-purple-500 to-indigo-600' : 'bg-gradient-to-br from-blue-500 to-sky-600'"
+                :class="
+                  s.source_name.toLowerCase().includes('workforce')
+                    ? 'bg-slate-900'
+                    : s.source_name.toLowerCase().includes('smrikaam')
+                      ? 'bg-[#1d54b8]'
+                      : 'bg-blue-600'
+                "
               >
                 {{ s.source_name.charAt(0) }}
               </div>
               <div>
                 <div class="flex items-center gap-2">
-                  <h3 class="text-base font-bold text-gray-900 dark:text-ink-white">
+                  <h3
+                    class="text-base font-bold text-gray-900 dark:text-ink-white"
+                  >
                     {{ s.source_name }}
                   </h3>
                   <span
                     class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
                     :class="statusBadgeClass(s.connection_status)"
                   >
-                    <span class="size-1.5 rounded-full" :class="statusDotClass(s.connection_status)"></span>
+                    <span
+                      class="size-1.5 rounded-full"
+                      :class="statusDotClass(s.connection_status)"
+                    ></span>
                     {{ s.connection_status }}
                   </span>
                 </div>
                 <div class="mt-0.5 text-xs text-gray-500">
-                  <span class="font-medium text-gray-700 dark:text-ink-gray-3">@{{ s.domain }}</span>
+                  <span class="font-medium text-gray-700 dark:text-ink-gray-3"
+                    >@{{ s.domain }}</span
+                  >
                   <span class="mx-1.5">•</span>
                   <span>{{ s.source_id }}</span>
                   <span class="mx-1.5">•</span>
@@ -93,17 +129,31 @@
             <!-- Right: Status Toggle & Bookings Count -->
             <div class="flex items-center gap-4">
               <div class="text-right">
-                <div class="text-xs text-gray-400">{{ __('Total Bookings') }}</div>
-                <div class="text-lg font-bold text-gray-900 dark:text-ink-white">{{ s.total_bookings || 0 }}</div>
+                <div class="text-xs text-gray-400">
+                  {{ __('Total Bookings') }}
+                </div>
+                <div
+                  class="text-lg font-bold text-gray-900 dark:text-ink-white"
+                >
+                  {{ s.total_bookings || 0 }}
+                </div>
               </div>
 
               <!-- Active Toggle -->
-              <div class="flex items-center gap-2 border-l border-gray-100 pl-4 dark:border-surface-gray-7">
-                <span class="text-xs font-medium text-gray-500">{{ s.is_active ? __('Active') : __('Disabled') }}</span>
+              <div
+                class="flex items-center gap-2 border-l border-gray-100 pl-4 dark:border-surface-gray-7"
+              >
+                <span class="text-xs font-medium text-gray-500">{{
+                  s.is_active ? __('Active') : __('Disabled')
+                }}</span>
                 <button
                   type="button"
                   class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
-                  :class="s.is_active ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'"
+                  :class="
+                    s.is_active
+                      ? 'bg-indigo-600'
+                      : 'bg-gray-200 dark:bg-gray-700'
+                  "
                   @click="toggleActive(s)"
                 >
                   <span
@@ -116,10 +166,22 @@
           </div>
 
           <!-- Bottom Meta & Actions -->
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs text-gray-500 dark:border-surface-gray-7 dark:text-ink-gray-4">
+          <div
+            class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs text-gray-500 dark:border-surface-gray-7 dark:text-ink-gray-4"
+          >
             <div class="flex items-center gap-4">
-              <span>{{ __('Credentials:') }} <code class="font-mono text-gray-700 dark:text-ink-gray-2">{{ s.credential_reference || 'Configured' }}</code></span>
-              <span>{{ __('Last Booking:') }} <span class="font-medium text-gray-700 dark:text-ink-gray-2">{{ s.last_successful_booking || 'None' }}</span></span>
+              <span
+                >{{ __('Credentials:') }}
+                <code class="font-mono text-gray-700 dark:text-ink-gray-2">{{
+                  s.credential_reference || 'Configured'
+                }}</code></span
+              >
+              <span
+                >{{ __('Last Booking:') }}
+                <span class="font-medium text-gray-700 dark:text-ink-gray-2">{{
+                  s.last_successful_booking || 'None'
+                }}</span></span
+              >
             </div>
 
             <div class="flex items-center gap-2">
@@ -147,30 +209,40 @@
           </div>
         </div>
 
-        <div v-if="!sources.length" class="rounded-2xl border border-gray-200 p-12 text-center text-gray-400">
+        <div
+          v-if="!sources.length"
+          class="rounded-2xl border border-gray-200 p-12 text-center text-gray-400"
+        >
           {{ __('No website sources registered yet.') }}
         </div>
       </div>
     </div>
 
     <!-- Modals -->
-    <AddSourceModal
-      v-model="showAddSourceModal"
-      @created="fetchSources"
-    />
+    <AddSourceModal v-model="showAddSourceModal" @created="fetchSources" />
 
     <!-- Regenerated Secret Modal -->
     <Dialog v-model:open="showSecretModal" bare>
       <template #default>
-        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-surface-gray-9 dark:text-ink-white">
+        <div
+          class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-surface-gray-9 dark:text-ink-white"
+        >
           <div class="mb-4 flex items-center gap-2.5 text-amber-600">
             <span class="text-xl">⚠️</span>
-            <h3 class="text-base font-bold text-gray-900 dark:text-ink-white">{{ __('New API Secret Generated') }}</h3>
+            <h3 class="text-base font-bold text-gray-900 dark:text-ink-white">
+              {{ __('New API Secret Generated') }}
+            </h3>
           </div>
           <p class="text-xs text-gray-600 dark:text-ink-gray-4">
-            {{ __('Please copy and store your new API secret securely. The previous secret has been invalidated.') }}
+            {{
+              __(
+                'Please copy and store your new API secret securely. The previous secret has been invalidated.',
+              )
+            }}
           </p>
-          <div class="mt-3 rounded-xl border border-amber-300 bg-amber-50/70 p-3 font-mono text-xs font-bold break-all text-gray-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-ink-white">
+          <div
+            class="mt-3 rounded-xl border border-amber-300 bg-amber-50/70 p-3 font-mono text-xs font-bold break-all text-gray-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-ink-white"
+          >
             {{ newlyGeneratedSecret }}
           </div>
           <div class="mt-5 flex justify-end gap-2">
@@ -230,7 +302,13 @@ async function testConnection(sourceId) {
 }
 
 async function regenerateSecret(sourceId) {
-  if (!confirm('Are you sure you want to regenerate credentials for ' + sourceId + '? Any existing website webhook will fail until updated.')) {
+  if (
+    !confirm(
+      'Are you sure you want to regenerate credentials for ' +
+        sourceId +
+        '? Any existing website webhook will fail until updated.',
+    )
+  ) {
     return
   }
   try {

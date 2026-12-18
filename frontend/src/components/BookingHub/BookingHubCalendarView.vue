@@ -80,9 +80,9 @@
         class="relative flex h-20 flex-col items-start justify-between rounded-xl border p-2.5 text-left transition"
         :class="[
           cell.isSelected
-            ? 'border-purple-600 bg-purple-50/70 ring-2 ring-purple-600/30 dark:bg-purple-950/40'
+            ? 'border-[#0f3d7a] bg-blue-50/70 ring-2 ring-[#0f3d7a]/30 dark:bg-blue-950/40'
             : cell.inCurrentMonth
-              ? 'border-gray-200 bg-white hover:border-purple-300 hover:bg-gray-50/60 dark:border-surface-gray-7 dark:bg-surface-gray-9'
+              ? 'border-gray-200 bg-white hover:border-blue-300 hover:bg-gray-50/60 dark:border-surface-gray-7 dark:bg-surface-gray-9'
               : 'border-gray-100 bg-gray-50/50 text-gray-400 dark:border-surface-gray-8 dark:bg-surface-gray-9/40',
         ]"
         @click="onDateClick(cell)"
@@ -92,7 +92,7 @@
             class="text-xs font-semibold"
             :class="[
               cell.isSelected
-                ? 'text-purple-700 dark:text-purple-300'
+                ? 'text-[#0f3d7a] dark:text-blue-300'
                 : cell.inCurrentMonth
                   ? 'text-gray-900 dark:text-ink-white'
                   : 'text-gray-400',
@@ -219,7 +219,8 @@ async function fetchCalendarData() {
   try {
     const res = await call('crm.api.booking_hub.get_calendar_appointments', {
       month: formatMonthParam(currentYear.value, currentMonth.value),
-      source_id: props.sourceId && props.sourceId !== 'All' ? props.sourceId : '',
+      source_id:
+        props.sourceId && props.sourceId !== 'All' ? props.sourceId : '',
       timezone: props.timezone || '',
     })
     appointmentCounts.value = res?.dates || {}

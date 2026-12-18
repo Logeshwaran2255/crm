@@ -43,12 +43,16 @@
             :label="__('Dashboard')"
             :route="{ name: 'Dashboard' }"
             :active="activeItem === 'Dashboard'"
+            :class="activeItem === 'Dashboard' ? NAVY_ACTIVE_CLASS : ''"
             @click="selectItem($event, 'Dashboard')"
           >
             <template #prefix>
               <Icon
                 :icon="LucideLayoutDashboard"
-                class="size-4 text-ink-gray-7"
+                class="size-4"
+                :class="
+                  activeItem === 'Dashboard' ? '!text-white' : 'text-ink-gray-7'
+                "
               />
             </template>
             <Tooltip
@@ -66,11 +70,21 @@
             :label="__('Notifications')"
             :route="mobile ? { name: 'Notifications' } : undefined"
             :active="mobile && activeItem === 'Notifications'"
+            :class="
+              mobile && activeItem === 'Notifications' ? NAVY_ACTIVE_CLASS : ''
+            "
             @click="onNotificationsClick"
           >
             <template #prefix>
               <span class="relative grid size-4 place-items-center">
-                <NotificationsIcon class="size-4 text-ink-gray-7" />
+                <NotificationsIcon
+                  class="size-4"
+                  :class="
+                    mobile && activeItem === 'Notifications'
+                      ? '!text-white'
+                      : 'text-ink-gray-7'
+                  "
+                />
                 <span
                   v-if="isCollapsed && unreadNotificationsCount"
                   class="absolute -right-1 -top-1 size-1.5 rounded-full bg-surface-gray-9 ring-1 ring-[var(--surface-gray-1)]"
@@ -95,10 +109,19 @@
             :label="__('Booking Hub')"
             :route="{ name: 'Booking Hub' }"
             :active="activeItem === 'Booking Hub'"
+            :class="activeItem === 'Booking Hub' ? NAVY_ACTIVE_CLASS : ''"
             @click="selectItem($event, 'Booking Hub')"
           >
             <template #prefix>
-              <Icon :icon="CalendarIcon" class="size-4 text-ink-gray-7" />
+              <Icon
+                :icon="CalendarIcon"
+                class="size-4"
+                :class="
+                  activeItem === 'Booking Hub'
+                    ? '!text-white'
+                    : 'text-ink-gray-7'
+                "
+              />
             </template>
             <Tooltip
               :text="__('Booking Hub')"
@@ -189,12 +212,20 @@
                           :route="sublink.to"
                           :label="__(sublink.label)"
                           :active="activeItem === sublink.key"
+                          :class="
+                            activeItem === sublink.key ? NAVY_ACTIVE_CLASS : ''
+                          "
                           @click="selectItem($event, sublink.key)"
                         >
                           <template #prefix>
                             <Icon
                               :icon="sublink.icon"
-                              class="size-4 text-ink-gray-7"
+                              class="size-4"
+                              :class="
+                                activeItem === sublink.key
+                                  ? '!text-white'
+                                  : 'text-ink-gray-7'
+                              "
                             />
                           </template>
                           <Tooltip
@@ -217,12 +248,7 @@
                       :route="link.to"
                       :label="__(link.label)"
                       :active="activeItem === link.key"
-                      :class="
-                        link.key === 'BitXhift Hub' &&
-                        activeItem === 'BitXhift Hub'
-                          ? '!bg-gradient-to-r !from-purple-600 !to-violet-600 !text-white shadow-sm shadow-purple-500/20 [&_span]:!text-white [&_svg]:!text-white'
-                          : ''
-                      "
+                      :class="activeItem === link.key ? NAVY_ACTIVE_CLASS : ''"
                       @click="selectItem($event, link.key)"
                     >
                       <template #prefix>
@@ -230,8 +256,7 @@
                           :icon="link.icon"
                           class="size-4"
                           :class="
-                            link.key === 'BitXhift Hub' &&
-                            activeItem === 'BitXhift Hub'
+                            activeItem === link.key
                               ? '!text-white'
                               : 'text-ink-gray-7'
                           "
@@ -288,10 +313,19 @@
                   :route="link.to"
                   :label="__(link.label)"
                   :active="activeItem === link.key"
+                  :class="activeItem === link.key ? NAVY_ACTIVE_CLASS : ''"
                   @click="selectItem($event, link.key)"
                 >
                   <template #prefix>
-                    <Icon :icon="link.icon" class="size-4 text-ink-gray-7" />
+                    <Icon
+                      :icon="link.icon"
+                      class="size-4"
+                      :class="
+                        activeItem === link.key
+                          ? '!text-white'
+                          : 'text-ink-gray-7'
+                      "
+                    />
                   </template>
                   <Tooltip
                     :text="__(link.label)"
@@ -426,6 +460,9 @@ import {
 } from '@/composables/settings'
 import { useBroadcast } from '@/composables/useBroadcast.js'
 import { call, Sidebar, SidebarItem, SidebarLabel, Tooltip } from 'frappe-ui'
+
+const NAVY_ACTIVE_CLASS =
+  '!bg-[#0c3c78] !text-white shadow-sm shadow-blue-950/20 rounded-lg [&_span]:!text-white [&_svg]:!text-white hover:!bg-[#0a3366]'
 import { SignupBanner } from '@framework/ui/components/SignupBanner'
 import { TrialBanner } from '@framework/ui/components/TrialBanner'
 import {

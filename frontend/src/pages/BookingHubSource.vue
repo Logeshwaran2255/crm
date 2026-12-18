@@ -1,36 +1,44 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9"
+    class="relative flex h-full flex-col overflow-y-auto bg-[#f8fafc] dark:bg-surface-gray-9"
   >
     <!-- Header -->
     <header
-      class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-2 px-6 py-4 dark:border-outline-gray-7"
+      class="relative z-10 flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-2"
     >
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3.5">
         <router-link
           to="/booking-hub"
-          class="flex size-9 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-surface-gray-7 dark:text-ink-gray-3 dark:hover:bg-surface-gray-8"
+          class="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-3"
         >
           ←
         </router-link>
+        <div
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl shadow-sm"
+          :class="
+            getSourceLogoConfig(source || { source_id: sourceId }).bgClass
+          "
+        >
+          <span class="text-lg font-black tracking-tighter">{{
+            getSourceLogoConfig(source || { source_id: sourceId }).letter
+          }}</span>
+        </div>
         <div>
           <div class="flex items-center gap-2.5">
-            <h1 class="text-lg font-bold text-ink-gray-9 dark:text-ink-white">
+            <h1
+              class="text-xl font-bold tracking-tight text-[#0b1f3a] dark:text-ink-white"
+            >
               {{ source ? source.source_name : sourceId }}
             </h1>
             <span
               v-if="source"
-              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               :class="statusBadgeClass(source.connection_status)"
             >
-              <span
-                class="size-1.5 rounded-full"
-                :class="statusDotClass(source.connection_status)"
-              ></span>
               {{ source.connection_status }}
             </span>
           </div>
-          <p class="text-xs text-ink-gray-5">
+          <p class="mt-0.5 text-xs text-slate-500">
             {{ source ? '@' + source.domain : sourceId }} •
             {{ source?.website_type || 'Website Source' }}
           </p>
@@ -40,7 +48,7 @@
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="flex size-9 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 shadow-sm hover:bg-gray-50 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-white"
+          class="flex size-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 dark:border-surface-gray-7 dark:bg-surface-gray-8 dark:text-ink-white"
           @click="fetchData"
         >
           <svg
@@ -57,91 +65,181 @@
       </div>
     </header>
 
-    <div class="space-y-6 p-6">
+    <div class="relative z-10 space-y-5 p-6">
       <!-- Top Source Metric Cards -->
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div
-          class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+          class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#1d4ed8] bg-gradient-to-r from-[#eef5ff] to-white p-4 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
         >
-          <div class="text-xs font-semibold text-gray-500">
-            {{
-              workflowType === 'talent_enquiry'
-                ? __('Total Enquiries')
-                : workflowType === 'candidate_application'
-                  ? __('Total Applications')
-                  : __('Total Bookings')
-            }}
-          </div>
           <div
-            class="mt-1 text-2xl font-bold text-gray-900 dark:text-ink-white"
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#e0ecff] text-[#1d4ed8]"
           >
-            {{ source?.total_bookings ?? bookingsTotal }}
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-600">
+              {{
+                workflowType === 'talent_enquiry'
+                  ? __('Total Enquiries')
+                  : workflowType === 'candidate_application'
+                    ? __('Total Applications')
+                    : __('Total Bookings')
+              }}
+            </div>
+            <div
+              class="mt-0.5 text-2xl font-bold text-[#0b1f3a] dark:text-ink-white"
+            >
+              {{ source?.total_bookings ?? bookingsTotal }}
+            </div>
           </div>
         </div>
+
         <div
-          class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+          class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#2563eb] bg-gradient-to-r from-[#eef5ff] to-white p-4 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
         >
-          <div class="text-xs font-semibold text-gray-500">
-            {{
-              workflowType === 'talent_enquiry'
-                ? __('New Enquiries')
-                : workflowType === 'candidate_application'
-                  ? __('New Applications')
-                  : __('New Bookings')
-            }}
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-[#e0ecff] text-[#1d4ed8]"
+          >
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M12 3l1.912 5.813a2 2 0 0 0 1.275 1.275L21 12l-5.813 1.912a2 2 0 0 0-1.275 1.275L12 21l-1.912-5.813a2 2 0 0 0-1.275-1.275L3 12l5.813-1.912a2 2 0 0 0 1.275-1.275L12 3z"
+              />
+            </svg>
           </div>
-          <div class="mt-1 text-2xl font-bold text-emerald-600">
-            {{ source?.new_bookings ?? 0 }}
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-600">
+              {{
+                workflowType === 'talent_enquiry'
+                  ? __('New Enquiries')
+                  : workflowType === 'candidate_application'
+                    ? __('New Applications')
+                    : __('New Bookings')
+              }}
+            </div>
+            <div
+              class="mt-0.5 text-2xl font-bold text-[#0b1f3a] dark:text-ink-white"
+            >
+              {{ source?.new_bookings ?? 0 }}
+            </div>
           </div>
         </div>
+
         <div
-          class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+          class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#10b981] bg-gradient-to-r from-[#ecfdf5] to-white p-4 shadow-sm shadow-emerald-500/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
         >
-          <div class="text-xs font-semibold text-gray-500">
-            {{ __('Domain') }}
-          </div>
           <div
-            class="mt-1 truncate font-mono text-xs text-gray-700 dark:text-ink-gray-3"
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200/80 bg-[#d1fae5] text-[#059669]"
           >
-            {{ source?.domain || '—' }}
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path
+                d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+              />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-600">
+              {{ __('Domain') }}
+            </div>
+            <div
+              class="mt-0.5 truncate text-sm font-bold text-[#0b1f3a] dark:text-ink-gray-3"
+            >
+              {{ source?.domain || '—' }}
+            </div>
           </div>
         </div>
+
         <div
-          class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+          class="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 border-l-[3px] border-l-[#f59e0b] bg-gradient-to-r from-[#fffbeb] to-white p-4 shadow-sm shadow-amber-500/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
         >
-          <div class="text-xs font-semibold text-gray-500">
-            {{ __('Workflow') }}
-          </div>
           <div
-            class="mt-1 text-xs font-medium text-gray-700 dark:text-ink-gray-3"
+            class="flex size-10 shrink-0 items-center justify-center rounded-xl border border-amber-200/80 bg-[#fef3c7] text-[#d97706]"
           >
-            {{
-              workflowType === 'talent_enquiry'
-                ? __('Request Talent Shortlist')
-                : workflowType === 'candidate_application'
-                  ? __('Careers Resume Applications')
-                  : __('Book a Call Appointments')
-            }}
+            <svg
+              class="size-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polygon points="12 2 2 7 12 12 22 7 12 2" />
+              <polyline points="2 17 12 22 22 17" />
+              <polyline points="2 12 12 17 22 12" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-medium text-slate-600">
+              {{ __('Workflow') }}
+            </div>
+            <div
+              class="mt-0.5 text-sm font-bold text-[#0b1f3a] dark:text-ink-gray-3"
+            >
+              {{
+                workflowType === 'talent_enquiry'
+                  ? __('Request Talent Shortlist')
+                  : workflowType === 'candidate_application'
+                    ? __('Careers Resume Applications')
+                    : __('Book a Call Appointments')
+              }}
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Records Table Section -->
       <div
-        class="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-surface-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm shadow-blue-900/5 dark:border-surface-gray-7 dark:bg-surface-gray-8"
       >
         <!-- Controls Bar -->
         <div
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 p-4 dark:border-surface-gray-7"
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 p-4 dark:border-surface-gray-7"
         >
-          <div class="text-base font-bold text-gray-900 dark:text-ink-white">
-            {{
-              workflowType === 'talent_enquiry'
-                ? __('Talent Shortlist Enquiries')
-                : workflowType === 'candidate_application'
-                  ? __('Candidate Applications')
-                  : __('Bookings')
-            }}
+          <div class="flex items-center gap-2">
+            <svg
+              class="size-4.5 text-[#0f3d7a]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <div class="text-base font-bold text-[#0b1f3a] dark:text-ink-white">
+              {{
+                workflowType === 'talent_enquiry'
+                  ? __('Talent Shortlist Enquiries')
+                  : workflowType === 'candidate_application'
+                    ? __('Candidate Applications')
+                    : __('Bookings')
+              }}
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
@@ -167,7 +265,7 @@
                     ? __('Search applicant name or email...')
                     : __('Search records...')
                 "
-                class="w-56 rounded-xl border border-gray-200 bg-gray-50/50 py-1.5 pl-9 pr-3 text-xs text-gray-900 placeholder-gray-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+                class="w-56 rounded-xl border border-gray-200 bg-gray-50/50 py-1.5 pl-9 pr-3 text-xs text-gray-900 placeholder-gray-400 focus:border-[#0f3d7a] focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
                 @input="onSearch"
               />
             </div>
@@ -176,7 +274,7 @@
             <select
               v-if="workflowType === 'candidate_application'"
               v-model="statusFilter"
-              class="rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-[#0f3d7a] focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="fetchRecords"
             >
               <option value="all">{{ __('All Statuses') }}</option>
@@ -190,7 +288,7 @@
             <select
               v-else
               v-model="statusFilter"
-              class="rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-1.5 text-xs font-medium text-gray-700 focus:border-[#0f3d7a] focus:bg-white focus:outline-none dark:border-surface-gray-6 dark:bg-surface-gray-9 dark:text-ink-white"
               @change="fetchRecords"
             >
               <option value="All">{{ __('All Statuses') }}</option>
@@ -211,7 +309,7 @@
         >
           <table class="w-full text-left text-xs">
             <thead
-              class="border-b border-gray-100 bg-gray-50/50 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:border-surface-gray-7 dark:bg-surface-gray-9"
+              class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-bold uppercase tracking-wider text-[#0f172a] dark:border-surface-gray-7 dark:bg-surface-gray-9"
             >
               <tr>
                 <th class="px-4 py-3">{{ __('APPLICANT NAME') }}</th>
@@ -307,7 +405,7 @@
         >
           <table class="w-full text-left text-xs">
             <thead
-              class="border-b border-gray-100 bg-gray-50/50 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:border-surface-gray-7 dark:bg-surface-gray-9"
+              class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-bold uppercase tracking-wider text-[#0f172a] dark:border-surface-gray-7 dark:bg-surface-gray-9"
             >
               <tr>
                 <th class="px-4 py-3">{{ __('CONTACT NAME') }}</th>
@@ -406,7 +504,7 @@
         <div v-else class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead
-              class="border-b border-gray-100 bg-gray-50/50 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:border-surface-gray-7 dark:bg-surface-gray-9"
+              class="border-y border-slate-200/80 bg-[#f1f5fb] text-[11px] font-bold uppercase tracking-wider text-[#0f172a] dark:border-surface-gray-7 dark:bg-surface-gray-9"
             >
               <tr>
                 <th class="py-3 pl-4 pr-2">
@@ -499,7 +597,7 @@
               class="rounded-lg px-2.5 py-1 text-xs font-semibold transition"
               :class="
                 pageSize === size
-                  ? 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+                  ? 'bg-[#dbeafe] text-[#1d4ed8] border border-blue-200/70 dark:bg-blue-950 dark:text-blue-300'
                   : 'text-gray-500 hover:bg-gray-100'
               "
               @click="changePageSize(size)"
@@ -533,6 +631,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { call } from 'frappe-ui'
 import BookingDetailModal from '@/components/Modals/BookingDetailModal.vue'
+import { getSourceLogoConfig } from '@/utils/bookingHub'
 
 const route = useRoute()
 const router = useRouter()
@@ -670,15 +769,15 @@ function statusBadgeClass(status) {
     case 'Connected':
     case 'Confirmed':
     case 'Selected':
-      return 'bg-emerald-50 text-emerald-700'
+      return 'bg-emerald-100/90 text-emerald-700 border border-emerald-200/70'
     case 'New':
     case 'Applied':
-      return 'bg-sky-50 text-sky-700'
+      return 'bg-[#dbeafe] text-[#1d4ed8] border border-blue-200/70'
     case 'Upcoming':
     case 'Interview':
-      return 'bg-purple-50 text-purple-700'
+      return 'bg-sky-50 text-[#0f3d7a] border border-sky-200/60'
     case 'Shortlisted':
-      return 'bg-indigo-50 text-indigo-700'
+      return 'bg-blue-100/80 text-[#0f3d7a]'
     case 'Completed':
       return 'bg-green-100 text-green-800'
     case 'Cancelled':

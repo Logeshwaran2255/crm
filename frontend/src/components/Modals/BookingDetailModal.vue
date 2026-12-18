@@ -42,7 +42,7 @@
           >
             <div class="flex items-center gap-3">
               <div
-                class="flex size-11 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-400"
+                class="flex size-11 items-center justify-center rounded-xl bg-blue-50 text-[#0f3d7a] dark:bg-blue-950 dark:text-blue-400"
               >
                 <svg
                   class="size-6"
@@ -698,7 +698,7 @@ function sourceBadgeClass(name) {
     return 'bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300'
   }
   if (n.includes('smrikaam')) {
-    return 'bg-purple-100 text-purple-800 border border-purple-200 dark:bg-purple-950/50 dark:text-purple-300'
+    return 'bg-blue-50 text-[#1d4ed8] border border-blue-200 dark:bg-blue-950/50 dark:text-blue-300'
   }
   if (n.includes('bitxhift')) {
     return 'bg-blue-100 text-blue-800 border border-blue-200 dark:bg-blue-950/50 dark:text-blue-300'
@@ -718,7 +718,7 @@ function statusBadgeClass(status) {
     case 'New':
       return 'bg-sky-50 text-sky-700'
     case 'Upcoming':
-      return 'bg-purple-50 text-purple-700'
+      return 'bg-sky-50 text-[#0f3d7a]'
     case 'Confirmed':
       return 'bg-emerald-50 text-emerald-700'
     case 'Completed':
