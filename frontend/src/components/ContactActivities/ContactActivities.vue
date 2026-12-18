@@ -1,26 +1,51 @@
 <template>
   <div class="flex flex-1 flex-col overflow-hidden">
     <!-- Tabs Header -->
-    <div class="flex items-center justify-between border-b px-5 min-h-[45px] bg-surface-base">
-      <div class="flex items-center gap-6 overflow-x-auto">
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 border-b px-5"
+      :class="
+        props.navyTheme
+          ? 'min-h-[54px] border-slate-200/80 bg-white py-2.5'
+          : 'min-h-[45px] bg-surface-base'
+      "
+    >
+      <div
+        class="flex items-center overflow-x-auto"
+        :class="props.navyTheme ? 'gap-1.5' : 'gap-6'"
+      >
         <button
           v-for="tab in tabList"
           :key="tab.value"
           type="button"
-          class="flex items-center gap-2 border-b-2 py-3 text-sm font-medium transition-colors whitespace-nowrap"
+          class="flex items-center gap-2 transition-colors whitespace-nowrap"
           :class="[
-            activeTab === tab.value
-              ? 'border-surface-gray-9 text-ink-gray-9 font-semibold'
-              : 'border-transparent text-ink-gray-6 hover:text-ink-gray-8',
+            props.navyTheme
+              ? activeTab === tab.value
+                ? 'rounded-full bg-[#0c3c78] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs'
+                : 'rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-[#0c3c78]'
+              : activeTab === tab.value
+                ? 'border-b-2 border-surface-gray-9 py-3 text-sm font-semibold text-ink-gray-9'
+                : 'border-b-2 border-transparent py-3 text-sm font-medium text-ink-gray-6 hover:text-ink-gray-8',
           ]"
           @click="activeTab = tab.value"
         >
-          <component :is="tab.icon" class="size-4" />
+          <component
+            :is="tab.icon"
+            :class="props.navyTheme ? 'size-3.5' : 'size-4'"
+          />
           <span>{{ __(tab.label) }}</span>
           <Badge
             variant="solid"
             size="sm"
-            :class="[activeTab === tab.value ? 'bg-surface-gray-9 text-surface-white' : 'bg-surface-gray-4 text-ink-gray-7']"
+            :class="[
+              props.navyTheme
+                ? activeTab === tab.value
+                  ? '!bg-white/20 !text-white'
+                  : '!bg-slate-100 !text-slate-700'
+                : activeTab === tab.value
+                  ? 'bg-surface-gray-9 text-surface-white'
+                  : 'bg-surface-gray-4 text-ink-gray-7',
+            ]"
           >
             {{ tab.count }}
           </Badge>
@@ -33,17 +58,29 @@
         <Button
           v-if="activeTab === 'all_activity' && props.showUpdateStatus"
           variant="solid"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
           :label="__('Update Status')"
           :iconLeft="CheckCircleIcon"
           @click="showUpdateStatusModal = true"
         />
         <Dropdown
-          v-else-if="activeTab === 'all_activity' && allActivityActionOptions.length"
+          v-else-if="
+            activeTab === 'all_activity' && allActivityActionOptions.length
+          "
           :options="allActivityActionOptions"
         >
           <template #default="{ open }">
             <Button
               variant="solid"
+              :class="
+                props.navyTheme
+                  ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+                  : ''
+              "
               :label="__('New Activity')"
               iconLeft="lucide-plus"
               :iconRight="open ? 'lucide-chevron-up' : 'lucide-chevron-down'"
@@ -55,6 +92,11 @@
         <Button
           v-else-if="activeTab === 'emails' && props.allowEmail"
           variant="solid"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
           :label="__('New Email')"
           iconLeft="lucide-mail"
           @click="openEmailModal"
@@ -64,7 +106,12 @@
         <Button
           v-else-if="activeTab === 'calls'"
           variant="solid"
-          :label="__('Log Call')"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
+          :label="props.navyTheme ? __('New Call Log') : __('Log Call')"
           iconLeft="lucide-phone"
           @click="showCallModal = true"
         />
@@ -73,6 +120,11 @@
         <Button
           v-else-if="activeTab === 'notes'"
           variant="solid"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
           :label="__('New Note')"
           iconLeft="lucide-plus"
           @click="showNoteModal = true"
@@ -82,7 +134,12 @@
         <Button
           v-else-if="activeTab === 'meetings'"
           variant="solid"
-          :label="__('Schedule Meeting')"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
+          :label="props.navyTheme ? __('New Meeting') : __('Schedule Meeting')"
           iconLeft="lucide-calendar"
           @click="showMeetingModal = true"
         />
@@ -91,6 +148,11 @@
         <Button
           v-else-if="activeTab === 'deals'"
           variant="solid"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
           :label="__('New Deal')"
           iconLeft="lucide-plus"
           @click="emit('newDeal')"
@@ -100,6 +162,11 @@
         <Button
           v-else-if="activeTab === 'update_status'"
           variant="solid"
+          :class="
+            props.navyTheme
+              ? '!bg-[#0c3c78] hover:!bg-[#0a3264] !text-white !rounded-xl'
+              : ''
+          "
           :label="__('Create')"
           iconLeft="lucide-plus"
           @click="showUpdateStatusModal = true"
@@ -114,8 +181,12 @@
         v-if="activitiesResource.loading && !activitiesResource.data"
         class="flex h-64 items-center justify-center gap-3 text-ink-gray-5"
       >
-        <div class="size-6 animate-spin rounded-full border-2 border-surface-gray-7 border-t-transparent" />
-        <span class="text-sm font-medium">{{ __('Loading activities...') }}</span>
+        <div
+          class="size-6 animate-spin rounded-full border-2 border-surface-gray-7 border-t-transparent"
+        />
+        <span class="text-sm font-medium">{{
+          __('Loading activities...')
+        }}</span>
       </div>
 
       <!-- TAB 1: ALL ACTIVITY -->
@@ -132,11 +203,17 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span
                     class="flex size-7 shrink-0 items-center justify-center rounded-full"
-                    :class="item.sent_or_received === 'Received' ? 'bg-purple-50 text-purple-600 border border-purple-200' : 'bg-blue-50 text-blue-600 border border-blue-200'"
+                    :class="
+                      item.sent_or_received === 'Received'
+                        ? 'bg-purple-50 text-purple-600 border border-purple-200'
+                        : 'bg-blue-50 text-blue-600 border border-blue-200'
+                    "
                   >
                     <EmailIcon class="size-3.5" />
                   </span>
-                  <span class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white">
+                  <span
+                    class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white"
+                  >
                     {{ item.activity_title }}
                   </span>
                   <Badge
@@ -154,8 +231,12 @@
               </div>
 
               <!-- Line 2: Subject & View Details toggle -->
-              <div class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2">
-                <div class="truncate text-ink-gray-7 dark:text-ink-gray-3 font-normal">
+              <div
+                class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2"
+              >
+                <div
+                  class="truncate text-ink-gray-7 dark:text-ink-gray-3 font-normal"
+                >
                   {{ item.subject || item.snippet || __('(No Subject)') }}
                 </div>
                 <button
@@ -163,20 +244,53 @@
                   class="text-[11px] font-medium text-ink-blue-4 hover:underline shrink-0 inline-flex items-center gap-1"
                   @click="toggleEmailExpand(item.name)"
                 >
-                  <span>{{ expandedEmails[item.name] ? __('Less') : __('View Details') }}</span>
-                  <span :class="expandedEmails[item.name] ? 'lucide-chevron-up' : 'lucide-chevron-down'" class="size-3" />
+                  <span>{{
+                    expandedEmails[item.name] ? __('Less') : __('View Details')
+                  }}</span>
+                  <span
+                    :class="
+                      expandedEmails[item.name]
+                        ? 'lucide-chevron-up'
+                        : 'lucide-chevron-down'
+                    "
+                    class="size-3"
+                  />
                 </button>
               </div>
 
               <!-- Expanded Email Content -->
-              <div v-if="expandedEmails[item.name]" class="mt-3 ml-9.5 rounded-md bg-surface-gray-1 p-3 text-xs space-y-2 border border-outline-gray-2 dark:bg-surface-gray-7 dark:border-outline-gray-6">
-                <div class="flex items-center justify-between border-b pb-2 dark:border-outline-gray-6">
-                  <span class="font-medium text-ink-gray-8 dark:text-ink-gray-2">{{ __('Full Email Content') }}</span>
-                  <Badge variant="subtle" :theme="getDeliveryStatusTheme(item.delivery_status)">{{ item.delivery_status }}</Badge>
+              <div
+                v-if="expandedEmails[item.name]"
+                class="mt-3 ml-9.5 rounded-md bg-surface-gray-1 p-3 text-xs space-y-2 border border-outline-gray-2 dark:bg-surface-gray-7 dark:border-outline-gray-6"
+              >
+                <div
+                  class="flex items-center justify-between border-b pb-2 dark:border-outline-gray-6"
+                >
+                  <span
+                    class="font-medium text-ink-gray-8 dark:text-ink-gray-2"
+                    >{{ __('Full Email Content') }}</span
+                  >
+                  <Badge
+                    variant="subtle"
+                    :theme="getDeliveryStatusTheme(item.delivery_status)"
+                    >{{ item.delivery_status }}</Badge
+                  >
                 </div>
                 <div class="flex items-center gap-3 text-ink-gray-5">
-                  <span><span class="font-medium text-ink-gray-7 dark:text-ink-gray-2">From:</span> {{ item.sender }}</span>
-                  <span><span class="font-medium text-ink-gray-7 dark:text-ink-gray-2">To:</span> {{ item.recipients }}</span>
+                  <span
+                    ><span
+                      class="font-medium text-ink-gray-7 dark:text-ink-gray-2"
+                      >From:</span
+                    >
+                    {{ item.sender }}</span
+                  >
+                  <span
+                    ><span
+                      class="font-medium text-ink-gray-7 dark:text-ink-gray-2"
+                      >To:</span
+                    >
+                    {{ item.recipients }}</span
+                  >
                 </div>
                 <div v-if="item.cc" class="text-ink-gray-6">
                   <span class="font-medium">CC:</span> {{ item.cc }}
@@ -187,11 +301,20 @@
                 <!-- eslint-disable vue/no-v-html -->
                 <div
                   class="prose prose-xs max-w-none text-ink-gray-8 dark:text-ink-gray-2"
-                  v-html="sanitizeHTML(item.content || getEmailContent(item.name))"
+                  v-html="
+                    sanitizeHTML(item.content || getEmailContent(item.name))
+                  "
                 />
                 <!-- eslint-enable vue/no-v-html -->
-                <div v-if="item.attachments && item.attachments.length" class="mt-2 border-t pt-2 dark:border-outline-gray-6">
-                  <div class="font-medium text-ink-gray-7 dark:text-ink-gray-3 mb-1">{{ __('Attachments:') }}</div>
+                <div
+                  v-if="item.attachments && item.attachments.length"
+                  class="mt-2 border-t pt-2 dark:border-outline-gray-6"
+                >
+                  <div
+                    class="font-medium text-ink-gray-7 dark:text-ink-gray-3 mb-1"
+                  >
+                    {{ __('Attachments:') }}
+                  </div>
                   <div class="flex flex-wrap gap-2">
                     <a
                       v-for="att in item.attachments"
@@ -217,17 +340,29 @@
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span
                     class="flex size-7 shrink-0 items-center justify-center rounded-full"
-                    :class="item.status === 'No Answer' ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-600 border border-emerald-200'"
+                    :class="
+                      item.status === 'No Answer'
+                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                        : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                    "
                   >
                     <PhoneIcon class="size-3.5" />
                   </span>
-                  <span class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white">
+                  <span
+                    class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white"
+                  >
                     {{ item.activity_title }}
                   </span>
                   <Badge
                     variant="subtle"
                     size="sm"
-                    :theme="item.status === 'Completed' ? 'green' : item.status === 'No Answer' ? 'red' : 'gray'"
+                    :theme="
+                      item.status === 'Completed'
+                        ? 'green'
+                        : item.status === 'No Answer'
+                          ? 'red'
+                          : 'gray'
+                    "
                   >
                     {{ item.status }}
                   </Badge>
@@ -247,15 +382,23 @@
               </div>
 
               <!-- Line 2: Call summary & Details toggle -->
-              <div class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2">
+              <div
+                class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2"
+              >
                 <div class="truncate text-ink-gray-7 dark:text-ink-gray-3">
                   <span>{{ item.type }} Call</span>
-                  <span v-if="item.duration_formatted" class="text-ink-gray-4"> • </span>
-                  <span v-if="item.duration_formatted">{{ item.duration_formatted }}</span>
+                  <span v-if="item.duration_formatted" class="text-ink-gray-4">
+                    •
+                  </span>
+                  <span v-if="item.duration_formatted">{{
+                    item.duration_formatted
+                  }}</span>
                   <span v-if="item.phone" class="text-ink-gray-4"> • </span>
                   <span v-if="item.phone">{{ item.phone }}</span>
                   <span v-if="item.note" class="text-ink-gray-4"> • </span>
-                  <span v-if="item.note" class="italic">{{ stripHTML(item.note) }}</span>
+                  <span v-if="item.note" class="italic">{{
+                    stripHTML(item.note)
+                  }}</span>
                 </div>
                 <button
                   v-if="item.note || item.recording_url"
@@ -263,14 +406,23 @@
                   class="text-[11px] font-medium text-ink-blue-4 hover:underline shrink-0"
                   @click="toggleActivityExpand('call' + item.name)"
                 >
-                  {{ expandedActivities['call' + item.name] ? __('Less') : __('View Details') }}
+                  {{
+                    expandedActivities['call' + item.name]
+                      ? __('Less')
+                      : __('View Details')
+                  }}
                 </button>
               </div>
 
               <!-- Expanded Call Details -->
-              <div v-if="expandedActivities['call' + item.name]" class="mt-2.5 ml-9.5 rounded-md bg-surface-gray-1 p-2.5 text-xs text-ink-gray-8 border border-outline-gray-2 space-y-2 dark:bg-surface-gray-7 dark:border-outline-gray-6">
+              <div
+                v-if="expandedActivities['call' + item.name]"
+                class="mt-2.5 ml-9.5 rounded-md bg-surface-gray-1 p-2.5 text-xs text-ink-gray-8 border border-outline-gray-2 space-y-2 dark:bg-surface-gray-7 dark:border-outline-gray-6"
+              >
                 <div v-if="item.note">
-                  <span class="font-medium text-ink-gray-7 dark:text-ink-gray-2">{{ __('Notes:') }} </span>
+                  <span class="font-medium text-ink-gray-7 dark:text-ink-gray-2"
+                    >{{ __('Notes:') }}
+                  </span>
                   <!-- eslint-disable vue/no-v-html -->
                   <span v-html="sanitizeHTML(item.note)" />
                   <!-- eslint-enable vue/no-v-html -->
@@ -282,16 +434,27 @@
             </div>
 
             <!-- Note Activity Card: Compact 2-line layout -->
-            <div v-else-if="item.activity_type === 'note'" class="flex flex-col">
+            <div
+              v-else-if="item.activity_type === 'note'"
+              class="flex flex-col"
+            >
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-200">
+                  <span
+                    class="flex size-7 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-600 border border-amber-200"
+                  >
                     <NoteIcon class="size-3.5" />
                   </span>
-                  <span class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white">
+                  <span
+                    class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white"
+                  >
                     {{ item.activity_title }}
                   </span>
-                  <span v-if="item.pinned" class="lucide-pin size-3 text-amber-500" title="Pinned" />
+                  <span
+                    v-if="item.pinned"
+                    class="lucide-pin size-3 text-amber-500"
+                    title="Pinned"
+                  />
                 </div>
                 <div class="text-xs text-ink-gray-5 whitespace-nowrap shrink-0">
                   {{ formatActivityDate(item.date) }}
@@ -299,7 +462,9 @@
               </div>
 
               <!-- Line 2: Note Summary & toggle -->
-              <div class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2">
+              <div
+                class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2"
+              >
                 <div class="truncate text-ink-gray-7 dark:text-ink-gray-3">
                   {{ item.title || stripHTML(item.content) }}
                 </div>
@@ -309,7 +474,11 @@
                   class="text-[11px] font-medium text-ink-blue-4 hover:underline shrink-0"
                   @click="toggleActivityExpand('note' + item.name)"
                 >
-                  {{ expandedActivities['note' + item.name] ? __('Less') : __('View Details') }}
+                  {{
+                    expandedActivities['note' + item.name]
+                      ? __('Less')
+                      : __('View Details')
+                  }}
                 </button>
               </div>
 
@@ -318,25 +487,41 @@
                 class="mt-2.5 ml-9.5 rounded-md bg-surface-gray-1 p-2.5 text-xs text-ink-gray-8 border border-outline-gray-2 dark:bg-surface-gray-7 dark:border-outline-gray-6"
               >
                 <!-- eslint-disable vue/no-v-html -->
-                <div class="prose prose-xs max-w-none dark:text-ink-gray-2" v-html="sanitizeHTML(item.content)" />
+                <div
+                  class="prose prose-xs max-w-none dark:text-ink-gray-2"
+                  v-html="sanitizeHTML(item.content)"
+                />
                 <!-- eslint-enable vue/no-v-html -->
               </div>
             </div>
 
             <!-- Meeting Activity Card: Compact 2-line layout -->
-            <div v-else-if="item.activity_type === 'meeting'" class="flex flex-col">
+            <div
+              v-else-if="item.activity_type === 'meeting'"
+              class="flex flex-col"
+            >
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-600 border border-purple-200">
+                  <span
+                    class="flex size-7 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-600 border border-purple-200"
+                  >
                     <CalendarIcon class="size-3.5" />
                   </span>
-                  <span class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white">
+                  <span
+                    class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white"
+                  >
                     {{ item.activity_title }}
                   </span>
                   <Badge
                     variant="solid"
                     size="sm"
-                    :theme="item.status === 'Open' ? 'blue' : item.status === 'Completed' ? 'green' : 'gray'"
+                    :theme="
+                      item.status === 'Open'
+                        ? 'blue'
+                        : item.status === 'Completed'
+                          ? 'green'
+                          : 'gray'
+                    "
                   >
                     {{ item.status }}
                   </Badge>
@@ -347,21 +532,36 @@
               </div>
 
               <!-- Line 2: Meeting details -->
-              <div class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2">
+              <div
+                class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2"
+              >
                 <div class="truncate text-ink-gray-7 dark:text-ink-gray-3">
                   <span>{{ item.title }}</span>
                   <span v-if="item.starts_on" class="text-ink-gray-4"> • </span>
-                  <span v-if="item.starts_on">{{ formatTimeRange(item.starts_on, item.ends_on) }}</span>
-                  <span v-if="item.organizer_name" class="text-ink-gray-4"> • </span>
-                  <span v-if="item.organizer_name">Organizer: {{ item.organizer_name }}</span>
+                  <span v-if="item.starts_on">{{
+                    formatTimeRange(item.starts_on, item.ends_on)
+                  }}</span>
+                  <span v-if="item.organizer_name" class="text-ink-gray-4">
+                    •
+                  </span>
+                  <span v-if="item.organizer_name"
+                    >Organizer: {{ item.organizer_name }}</span
+                  >
                 </div>
                 <button
-                  v-if="item.description || (item.participants && item.participants.length)"
+                  v-if="
+                    item.description ||
+                    (item.participants && item.participants.length)
+                  "
                   type="button"
                   class="text-[11px] font-medium text-ink-blue-4 hover:underline shrink-0"
                   @click="toggleActivityExpand('meeting' + item.name)"
                 >
-                  {{ expandedActivities['meeting' + item.name] ? __('Less') : __('View Details') }}
+                  {{
+                    expandedActivities['meeting' + item.name]
+                      ? __('Less')
+                      : __('View Details')
+                  }}
                 </button>
               </div>
 
@@ -369,11 +569,20 @@
                 v-if="expandedActivities['meeting' + item.name]"
                 class="mt-2.5 ml-9.5 rounded-md bg-surface-gray-1 p-2.5 text-xs text-ink-gray-8 border border-outline-gray-2 space-y-1.5 dark:bg-surface-gray-7 dark:border-outline-gray-6"
               >
-                <div v-if="item.participants && item.participants.length" class="text-ink-gray-6">
-                  <span class="font-medium text-ink-gray-7 dark:text-ink-gray-2">{{ __('Participants:') }}</span>
+                <div
+                  v-if="item.participants && item.participants.length"
+                  class="text-ink-gray-6"
+                >
+                  <span
+                    class="font-medium text-ink-gray-7 dark:text-ink-gray-2"
+                    >{{ __('Participants:') }}</span
+                  >
                   {{ item.participants.join(', ') }}
                 </div>
-                <div v-if="item.description" class="prose prose-xs max-w-none dark:text-ink-gray-2">
+                <div
+                  v-if="item.description"
+                  class="prose prose-xs max-w-none dark:text-ink-gray-2"
+                >
                   <!-- eslint-disable vue/no-v-html -->
                   <div v-html="sanitizeHTML(item.description)" />
                   <!-- eslint-enable vue/no-v-html -->
@@ -382,13 +591,20 @@
             </div>
 
             <!-- Status Update Activity Card: Compact 2-line layout matching reference image -->
-            <div v-else-if="item.activity_type === 'status_update'" class="flex flex-col">
+            <div
+              v-else-if="item.activity_type === 'status_update'"
+              class="flex flex-col"
+            >
               <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eaf8ee] text-[#1b7a37] border border-[#c6efd0]">
+                  <span
+                    class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#eaf8ee] text-[#1b7a37] border border-[#c6efd0]"
+                  >
                     <CheckCircleIcon class="size-4" />
                   </span>
-                  <span class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white">
+                  <span
+                    class="truncate text-[13px] font-semibold text-ink-gray-9 dark:text-ink-white"
+                  >
                     {{ item.activity_title }}
                   </span>
                   <span
@@ -411,9 +627,15 @@
               </div>
 
               <!-- Line 2: Details summary -->
-              <div class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2">
+              <div
+                class="mt-1 pl-9.5 text-xs text-ink-gray-6 flex items-center justify-between gap-2"
+              >
                 <div class="truncate text-ink-gray-7 dark:text-ink-gray-3">
-                  <span>{{ item.sub_status ? `${item.main_status} - ${item.sub_status}` : (item.activity_status || item.main_status) }}</span>
+                  <span>{{
+                    item.sub_status
+                      ? `${item.main_status} - ${item.sub_status}`
+                      : item.activity_status || item.main_status
+                  }}</span>
                   <template v-if="item.next_action">
                     <span class="text-ink-gray-4"> • </span>
                     <span>Next: {{ item.next_action }}</span>
@@ -437,12 +659,19 @@
                   class="text-[11px] font-medium text-ink-blue-4 hover:underline shrink-0"
                   @click="toggleActivityExpand('status_update' + item.name)"
                 >
-                  {{ expandedActivities['status_update' + item.name] ? __('Less') : __('View Details') }}
+                  {{
+                    expandedActivities['status_update' + item.name]
+                      ? __('Less')
+                      : __('View Details')
+                  }}
                 </button>
               </div>
 
               <div
-                v-if="expandedActivities['status_update' + item.name] && item.description"
+                v-if="
+                  expandedActivities['status_update' + item.name] &&
+                  item.description
+                "
                 class="mt-2.5 ml-9.5 rounded-md bg-surface-gray-1 p-2.5 text-xs text-ink-gray-8 border border-outline-gray-2 whitespace-pre-wrap dark:bg-surface-gray-7 dark:border-outline-gray-6"
               >
                 {{ item.description }}
@@ -451,11 +680,51 @@
           </div>
         </div>
 
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <ActivityIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No activity yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{
+              __(
+                'Activities like emails, calls, notes, and meetings will appear here.',
+              )
+            }}
+          </p>
+          <Dropdown
+            v-if="allActivityActionOptions.length"
+            :options="allActivityActionOptions"
+            class="mt-5"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            >
+              <span class="lucide-plus size-3.5" />
+              <span>{{ __('Add Activity') }}</span>
+            </button>
+          </Dropdown>
+        </div>
+
         <EmptyState
           v-else
           name="Activities"
           :title="__('No activity yet')"
-          :description="__('Activities like emails, calls, notes, and meetings will appear here.')"
+          :description="
+            __(
+              'Activities like emails, calls, notes, and meetings will appear here.',
+            )
+          "
           :icon="ActivityIcon"
         />
       </div>
@@ -472,7 +741,9 @@
               <div class="flex items-center gap-2">
                 <Avatar :label="email.sender_full_name" size="lg" />
                 <div>
-                  <div class="text-sm font-semibold text-ink-gray-9">{{ email.sender_full_name }}</div>
+                  <div class="text-sm font-semibold text-ink-gray-9">
+                    {{ email.sender_full_name }}
+                  </div>
                   <div class="text-xs text-ink-gray-5">{{ email.sender }}</div>
                 </div>
               </div>
@@ -484,17 +755,34 @@
                 >
                   {{ __('Incoming') }}
                 </Badge>
-                <Badge variant="subtle" :theme="getDeliveryStatusTheme(email.delivery_status)">{{ email.delivery_status }}</Badge>
-                <span class="text-xs text-ink-gray-5">{{ formatActivityDate(email.date) }}</span>
+                <Badge
+                  variant="subtle"
+                  :theme="getDeliveryStatusTheme(email.delivery_status)"
+                  >{{ email.delivery_status }}</Badge
+                >
+                <span class="text-xs text-ink-gray-5">{{
+                  formatActivityDate(email.date)
+                }}</span>
               </div>
             </div>
 
             <div class="space-y-2 text-xs">
-              <div class="text-base font-semibold text-ink-gray-9">{{ email.subject }}</div>
+              <div class="text-base font-semibold text-ink-gray-9">
+                {{ email.subject }}
+              </div>
               <div class="text-ink-gray-6 flex flex-wrap gap-4">
-                <span><span class="font-medium text-ink-gray-8">To:</span> {{ email.recipients }}</span>
-                <span v-if="email.cc"><span class="font-medium text-ink-gray-8">CC:</span> {{ email.cc }}</span>
-                <span v-if="email.bcc"><span class="font-medium text-ink-gray-8">BCC:</span> {{ email.bcc }}</span>
+                <span
+                  ><span class="font-medium text-ink-gray-8">To:</span>
+                  {{ email.recipients }}</span
+                >
+                <span v-if="email.cc"
+                  ><span class="font-medium text-ink-gray-8">CC:</span>
+                  {{ email.cc }}</span
+                >
+                <span v-if="email.bcc"
+                  ><span class="font-medium text-ink-gray-8">BCC:</span>
+                  {{ email.bcc }}</span
+                >
               </div>
 
               <!-- Full email body -->
@@ -506,8 +794,13 @@
               <!-- eslint-enable vue/no-v-html -->
 
               <!-- Attachments if any -->
-              <div v-if="email.attachments && email.attachments.length" class="mt-2 border-t pt-2">
-                <div class="font-medium text-ink-gray-7 mb-1">{{ __('Attachments:') }}</div>
+              <div
+                v-if="email.attachments && email.attachments.length"
+                class="mt-2 border-t pt-2"
+              >
+                <div class="font-medium text-ink-gray-7 mb-1">
+                  {{ __('Attachments:') }}
+                </div>
                 <div class="flex flex-wrap gap-2">
                   <a
                     v-for="att in email.attachments"
@@ -525,11 +818,45 @@
           </div>
         </div>
 
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <EmailIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No emails yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{
+              __(
+                'Emails sent to or received from this contact will appear here.',
+              )
+            }}
+          </p>
+          <button
+            v-if="props.allowEmail"
+            type="button"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            @click="openEmailModal"
+          >
+            <span class="lucide-plus size-3.5" />
+            <span>{{ __('Create Email') }}</span>
+          </button>
+        </div>
+
         <EmptyState
           v-else
           name="Emails"
           :title="__('No emails yet')"
-          :description="__('Emails sent to or received from this contact will appear here.')"
+          :description="
+            __('Emails sent to or received from this contact will appear here.')
+          "
           :icon="EmailIcon"
           :onCreate="props.allowEmail ? openEmailModal : null"
         />
@@ -547,21 +874,42 @@
               <div class="flex items-center gap-2">
                 <span
                   class="flex size-7 items-center justify-center rounded-full"
-                  :class="call.status === 'No Answer' ? 'bg-surface-red-2 text-ink-red-4' : 'bg-surface-green-2 text-ink-green-4'"
+                  :class="
+                    call.status === 'No Answer'
+                      ? 'bg-surface-red-2 text-ink-red-4'
+                      : 'bg-surface-green-2 text-ink-green-4'
+                  "
                 >
-                  <component :is="call.type === 'Incoming' ? InboundCallIcon : OutboundCallIcon" class="size-4" />
+                  <component
+                    :is="
+                      call.type === 'Incoming'
+                        ? InboundCallIcon
+                        : OutboundCallIcon
+                    "
+                    class="size-4"
+                  />
                 </span>
-                <span class="text-sm font-semibold text-ink-gray-9">{{ call.type }} Call</span>
+                <span class="text-sm font-semibold text-ink-gray-9"
+                  >{{ call.type }} Call</span
+                >
                 <Badge
                   variant="solid"
                   size="sm"
-                  :theme="call.status === 'Completed' ? 'green' : call.status === 'No Answer' ? 'red' : 'gray'"
+                  :theme="
+                    call.status === 'Completed'
+                      ? 'green'
+                      : call.status === 'No Answer'
+                        ? 'red'
+                        : 'gray'
+                  "
                 >
                   {{ call.status }}
                 </Badge>
               </div>
               <div class="flex items-center gap-2">
-                <span class="text-xs text-ink-gray-5">{{ formatActivityDate(call.date) }}</span>
+                <span class="text-xs text-ink-gray-5">{{
+                  formatActivityDate(call.date)
+                }}</span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -572,27 +920,46 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md bg-surface-gray-1 p-3 text-xs border border-outline-gray-2">
+            <div
+              class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md bg-surface-gray-1 p-3 text-xs border border-outline-gray-2"
+            >
               <div>
-                <span class="text-ink-gray-5 block">{{ __('Agent / User:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ call.user_name }}</span>
+                <span class="text-ink-gray-5 block">{{
+                  __('Agent / User:')
+                }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  call.user_name
+                }}</span>
               </div>
               <div>
                 <span class="text-ink-gray-5 block">{{ __('Contact:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ call.prospect_name }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  call.prospect_name
+                }}</span>
               </div>
               <div>
-                <span class="text-ink-gray-5 block">{{ __('Phone Number:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ call.phone }}</span>
+                <span class="text-ink-gray-5 block">{{
+                  __('Phone Number:')
+                }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  call.phone
+                }}</span>
               </div>
               <div>
                 <span class="text-ink-gray-5 block">{{ __('Duration:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ call.duration_formatted }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  call.duration_formatted
+                }}</span>
               </div>
             </div>
 
-            <div v-if="call.note" class="rounded-md bg-surface-gray-1 p-3 text-xs text-ink-gray-8 border border-outline-gray-2">
-              <span class="font-semibold block mb-1 text-ink-gray-7">{{ __('Call Notes & Details:') }}</span>
+            <div
+              v-if="call.note"
+              class="rounded-md bg-surface-gray-1 p-3 text-xs text-ink-gray-8 border border-outline-gray-2"
+            >
+              <span class="font-semibold block mb-1 text-ink-gray-7">{{
+                __('Call Notes & Details:')
+              }}</span>
               <!-- eslint-disable vue/no-v-html -->
               <div v-html="sanitizeHTML(call.note)" />
               <!-- eslint-enable vue/no-v-html -->
@@ -601,11 +968,41 @@
             <div v-if="call.recording_url" class="mt-1">
               <AudioPlayer :src="call.recording_url" />
             </div>
-            <div v-else-if="call.recording_status === 'processing'" class="mt-1 flex items-center gap-1.5 text-xs text-ink-gray-5 italic">
+            <div
+              v-else-if="call.recording_status === 'processing'"
+              class="mt-1 flex items-center gap-1.5 text-xs text-ink-gray-5 italic"
+            >
               <span class="lucide-loader-2 size-3 animate-spin" />
               <span>{{ __('Recording Processing...') }}</span>
             </div>
           </div>
+        </div>
+
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <PhoneIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No calls yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{ __('Call logs for this contact will appear here.') }}
+          </p>
+          <button
+            type="button"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            @click="showCallModal = true"
+          >
+            <span class="lucide-plus size-3.5" />
+            <span>{{ __('Add Call Log') }}</span>
+          </button>
         </div>
 
         <EmptyState
@@ -628,8 +1025,14 @@
           >
             <div class="flex items-center justify-between border-b pb-2">
               <div class="flex items-center gap-2">
-                <span class="text-base font-semibold text-ink-gray-9">{{ note.title }}</span>
-                <span v-if="note.pinned" class="lucide-pin size-3.5 text-ink-amber-5" title="Pinned" />
+                <span class="text-base font-semibold text-ink-gray-9">{{
+                  note.title
+                }}</span>
+                <span
+                  v-if="note.pinned"
+                  class="lucide-pin size-3.5 text-ink-amber-5"
+                  title="Pinned"
+                />
               </div>
               <div class="text-xs text-ink-gray-5">
                 {{ formatActivityDate(note.date) }}
@@ -644,16 +1047,50 @@
             />
             <!-- eslint-enable vue/no-v-html -->
 
-            <div class="flex items-center justify-between border-t pt-2 text-xs text-ink-gray-5">
+            <div
+              class="flex items-center justify-between border-t pt-2 text-xs text-ink-gray-5"
+            >
               <div class="flex items-center gap-1.5">
                 <Avatar :label="note.author_name" size="sm" />
-                <span>{{ __('Created by') }} <span class="font-medium text-ink-gray-8">{{ note.author_name }}</span></span>
+                <span
+                  >{{ __('Created by') }}
+                  <span class="font-medium text-ink-gray-8">{{
+                    note.author_name
+                  }}</span></span
+                >
               </div>
               <div v-if="note.modified && note.modified !== note.creation">
                 {{ __('Updated') }} {{ formatActivityDate(note.modified) }}
               </div>
             </div>
           </div>
+        </div>
+
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <NoteIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No notes yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{ __('Notes created for this contact will appear here.') }}
+          </p>
+          <button
+            type="button"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            @click="showNoteModal = true"
+          >
+            <span class="lucide-plus size-3.5" />
+            <span>{{ __('Create Note') }}</span>
+          </button>
         </div>
 
         <EmptyState
@@ -675,37 +1112,64 @@
             class="rounded-lg border border-outline-gray-2 bg-surface-white p-4 shadow-xs flex flex-col gap-2.5"
           >
             <div class="flex items-center justify-between">
-              <span class="text-base font-semibold text-ink-gray-9">{{ meeting.title }}</span>
+              <span class="text-base font-semibold text-ink-gray-9">{{
+                meeting.title
+              }}</span>
               <Badge
                 variant="solid"
                 size="sm"
-                :theme="meeting.status === 'Open' ? 'blue' : meeting.status === 'Completed' ? 'green' : 'gray'"
+                :theme="
+                  meeting.status === 'Open'
+                    ? 'blue'
+                    : meeting.status === 'Completed'
+                      ? 'green'
+                      : 'gray'
+                "
               >
                 {{ meeting.status }}
               </Badge>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md bg-surface-gray-1 p-3 text-xs border border-outline-gray-2">
+            <div
+              class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-md bg-surface-gray-1 p-3 text-xs border border-outline-gray-2"
+            >
               <div>
                 <span class="text-ink-gray-5 block">{{ __('Date:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ meeting.date }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  meeting.date
+                }}</span>
               </div>
               <div>
                 <span class="text-ink-gray-5 block">{{ __('Time:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ formatTimeRange(meeting.starts_on, meeting.ends_on) }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  formatTimeRange(meeting.starts_on, meeting.ends_on)
+                }}</span>
               </div>
               <div>
-                <span class="text-ink-gray-5 block">{{ __('Organizer:') }}</span>
-                <span class="font-medium text-ink-gray-9">{{ meeting.organizer_name }}</span>
+                <span class="text-ink-gray-5 block">{{
+                  __('Organizer:')
+                }}</span>
+                <span class="font-medium text-ink-gray-9">{{
+                  meeting.organizer_name
+                }}</span>
               </div>
               <div>
-                <span class="text-ink-gray-5 block">{{ __('Participants:') }}</span>
-                <span class="font-medium text-ink-gray-9 truncate">{{ meeting.participants.join(', ') }}</span>
+                <span class="text-ink-gray-5 block">{{
+                  __('Participants:')
+                }}</span>
+                <span class="font-medium text-ink-gray-9 truncate">{{
+                  meeting.participants.join(', ')
+                }}</span>
               </div>
             </div>
 
-            <div v-if="meeting.description" class="rounded-md bg-surface-gray-1 p-3 text-xs text-ink-gray-8 border border-outline-gray-2">
-              <span class="font-semibold block mb-1 text-ink-gray-7">{{ __('Meeting Notes & Details:') }}</span>
+            <div
+              v-if="meeting.description"
+              class="rounded-md bg-surface-gray-1 p-3 text-xs text-ink-gray-8 border border-outline-gray-2"
+            >
+              <span class="font-semibold block mb-1 text-ink-gray-7">{{
+                __('Meeting Notes & Details:')
+              }}</span>
               <!-- eslint-disable vue/no-v-html -->
               <div v-html="sanitizeHTML(meeting.description)" />
               <!-- eslint-enable vue/no-v-html -->
@@ -713,11 +1177,40 @@
           </div>
         </div>
 
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <CalendarIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No meetings yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{ __('Scheduled and completed meetings will appear here.') }}
+          </p>
+          <button
+            type="button"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            @click="showMeetingModal = true"
+          >
+            <span class="lucide-plus size-3.5" />
+            <span>{{ __('Create Meeting') }}</span>
+          </button>
+        </div>
+
         <EmptyState
           v-else
           name="Meetings"
           :title="__('No meetings yet')"
-          :description="__('Meetings scheduled with this contact will appear here.')"
+          :description="
+            __('Meetings scheduled with this contact will appear here.')
+          "
           :icon="CalendarIcon"
           :onCreate="() => (showMeetingModal = true)"
         />
@@ -742,7 +1235,10 @@
       </div>
 
       <!-- TAB 7: UPDATE STATUS (Prospect Status History) -->
-      <div v-else-if="activeTab === 'update_status'" class="space-y-4 max-w-4xl">
+      <div
+        v-else-if="activeTab === 'update_status'"
+        class="space-y-4 max-w-4xl"
+      >
         <div v-if="statusUpdatesList.length" class="space-y-3">
           <div
             v-for="item in statusUpdatesList"
@@ -778,7 +1274,9 @@
                   v-if="item.connected_to"
                   class="text-xs text-ink-gray-5 flex items-center gap-1"
                 >
-                  <span class="size-1.5 rounded-full bg-surface-gray-4 inline-block" />
+                  <span
+                    class="size-1.5 rounded-full bg-surface-gray-4 inline-block"
+                  />
                   {{ item.connected_to }}
                 </span>
               </div>
@@ -789,43 +1287,92 @@
 
             <!-- Next action & follow up date details if present -->
             <div
-              v-if="item.next_action || item.follow_up_date || item.call_back_date"
+              v-if="
+                item.next_action || item.follow_up_date || item.call_back_date
+              "
               class="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-md bg-surface-gray-1 p-2.5 text-xs border border-outline-gray-2"
             >
               <div v-if="item.next_action" class="flex items-center gap-1.5">
                 <span class="text-ink-gray-5">{{ __('Next Action:') }}</span>
-                <span class="font-medium text-ink-gray-8 rounded px-1.5 py-0.5 bg-surface-white border border-outline-gray-2">{{ item.next_action }}</span>
+                <span
+                  class="font-medium text-ink-gray-8 rounded px-1.5 py-0.5 bg-surface-white border border-outline-gray-2"
+                  >{{ item.next_action }}</span
+                >
               </div>
               <div v-if="item.follow_up_date" class="flex items-center gap-1.5">
                 <span class="text-ink-gray-5">{{ __('Follow-up Date:') }}</span>
-                <span class="font-medium text-ink-gray-8">{{ item.follow_up_date }}</span>
+                <span class="font-medium text-ink-gray-8">{{
+                  item.follow_up_date
+                }}</span>
               </div>
               <div v-if="item.call_back_date" class="flex items-center gap-1.5">
                 <span class="text-ink-gray-5">{{ __('Next Call On:') }}</span>
-                <span class="font-medium text-ink-gray-8">{{ item.call_back_date }}</span>
+                <span class="font-medium text-ink-gray-8">{{
+                  item.call_back_date
+                }}</span>
               </div>
             </div>
 
             <!-- Description content -->
-            <div class="text-sm text-ink-gray-8 whitespace-pre-wrap leading-relaxed py-1">
+            <div
+              class="text-sm text-ink-gray-8 whitespace-pre-wrap leading-relaxed py-1"
+            >
               {{ item.description }}
             </div>
 
             <!-- Footer: Created by -->
-            <div class="flex items-center justify-between border-t pt-2 text-xs text-ink-gray-5">
+            <div
+              class="flex items-center justify-between border-t pt-2 text-xs text-ink-gray-5"
+            >
               <div class="flex items-center gap-1.5">
                 <Avatar :label="item.author_name" size="sm" />
-                <span>{{ __('Created by') }} <span class="font-medium text-ink-gray-8">{{ item.author_name }}</span></span>
+                <span
+                  >{{ __('Created by') }}
+                  <span class="font-medium text-ink-gray-8">{{
+                    item.author_name
+                  }}</span></span
+                >
               </div>
             </div>
           </div>
+        </div>
+
+        <div
+          v-else-if="props.navyTheme"
+          class="flex min-h-[340px] flex-col items-center justify-center p-8 text-center"
+        >
+          <div
+            class="flex size-20 items-center justify-center rounded-full bg-[#eef5ff] text-[#3b82f6]"
+          >
+            <CheckCircleIcon class="size-9" />
+          </div>
+          <h3
+            class="mt-4 text-base font-bold text-slate-900 dark:text-ink-white"
+          >
+            {{ __('No status updates yet') }}
+          </h3>
+          <p class="mt-1 max-w-xs text-xs text-slate-500 dark:text-ink-gray-4">
+            {{
+              __('Click Create to record a status update for this prospect.')
+            }}
+          </p>
+          <button
+            type="button"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-[#0c3c78] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0a3264]"
+            @click="showUpdateStatusModal = true"
+          >
+            <span class="lucide-plus size-3.5" />
+            <span>{{ __('Update Status') }}</span>
+          </button>
         </div>
 
         <EmptyState
           v-else
           name="StatusUpdates"
           :title="__('No status updates yet')"
-          :description="__('Click Create to record a status update for this prospect.')"
+          :description="
+            __('Click Create to record a status update for this prospect.')
+          "
           :icon="CheckCircleIcon"
           :onCreate="() => (showUpdateStatusModal = true)"
         />
@@ -840,13 +1387,17 @@
     <!-- 1. Log Call Modal -->
     <Dialog v-model:open="showCallModal" :size="'lg'">
       <template #title>
-        <div class="text-lg font-semibold text-ink-gray-9">{{ __('Log Call with {0}', [contact?.full_name || 'Contact']) }}</div>
+        <div class="text-lg font-semibold text-ink-gray-9">
+          {{ __('Log Call with {0}', [contact?.full_name || 'Contact']) }}
+        </div>
       </template>
       <template #default>
         <div class="space-y-3 py-2 text-sm">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Call Type:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Call Type:')
+              }}</label>
               <select
                 v-model="callForm.type"
                 class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-sm focus:border-surface-gray-7 focus:outline-none"
@@ -856,7 +1407,9 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Status:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Status:')
+              }}</label>
               <select
                 v-model="callForm.status"
                 class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-sm focus:border-surface-gray-7 focus:outline-none"
@@ -870,7 +1423,9 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Phone Number:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Phone Number:')
+              }}</label>
               <input
                 v-model="callForm.phone"
                 type="text"
@@ -879,7 +1434,9 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Duration (seconds or mm:ss):') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Duration (seconds or mm:ss):')
+              }}</label>
               <input
                 v-model="callForm.duration"
                 type="text"
@@ -889,7 +1446,9 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Call Notes & Details:') }}</label>
+            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+              __('Call Notes & Details:')
+            }}</label>
             <textarea
               v-model="callForm.note"
               rows="4"
@@ -901,7 +1460,11 @@
       </template>
       <template #actions>
         <div class="flex justify-end gap-2">
-          <Button variant="subtle" :label="__('Cancel')" @click="showCallModal = false" />
+          <Button
+            variant="subtle"
+            :label="__('Cancel')"
+            @click="showCallModal = false"
+          />
           <Button
             variant="solid"
             :label="__('Log Call')"
@@ -916,12 +1479,16 @@
     <!-- 3. New Note Modal -->
     <Dialog v-model:open="showNoteModal" :size="'md'">
       <template #title>
-        <div class="text-lg font-semibold text-ink-gray-9">{{ __('Add Note for {0}', [contact?.full_name || 'Contact']) }}</div>
+        <div class="text-lg font-semibold text-ink-gray-9">
+          {{ __('Add Note for {0}', [contact?.full_name || 'Contact']) }}
+        </div>
       </template>
       <template #default>
         <div class="space-y-3 py-2 text-sm">
           <div>
-            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Title:') }}</label>
+            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+              __('Title:')
+            }}</label>
             <input
               v-model="noteForm.title"
               type="text"
@@ -930,7 +1497,9 @@
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Content:') }}</label>
+            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+              __('Content:')
+            }}</label>
             <textarea
               v-model="noteForm.content"
               rows="5"
@@ -945,13 +1514,21 @@
               type="checkbox"
               class="rounded border-outline-gray-3 text-ink-gray-9 focus:ring-surface-gray-7"
             />
-            <label for="pinnedCheck" class="text-xs text-ink-gray-7 cursor-pointer">{{ __('Pin to top of notes') }}</label>
+            <label
+              for="pinnedCheck"
+              class="text-xs text-ink-gray-7 cursor-pointer"
+              >{{ __('Pin to top of notes') }}</label
+            >
           </div>
         </div>
       </template>
       <template #actions>
         <div class="flex justify-end gap-2">
-          <Button variant="subtle" :label="__('Cancel')" @click="showNoteModal = false" />
+          <Button
+            variant="subtle"
+            :label="__('Cancel')"
+            @click="showNoteModal = false"
+          />
           <Button
             variant="solid"
             :label="__('Save Note')"
@@ -966,12 +1543,18 @@
     <!-- 4. Schedule Meeting Modal -->
     <Dialog v-model:open="showMeetingModal" :size="'lg'">
       <template #title>
-        <div class="text-lg font-semibold text-ink-gray-9">{{ __('Schedule Meeting with {0}', [contact?.full_name || 'Contact']) }}</div>
+        <div class="text-lg font-semibold text-ink-gray-9">
+          {{
+            __('Schedule Meeting with {0}', [contact?.full_name || 'Contact'])
+          }}
+        </div>
       </template>
       <template #default>
         <div class="space-y-3 py-2 text-sm">
           <div>
-            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Meeting Title / Subject:') }}</label>
+            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+              __('Meeting Title / Subject:')
+            }}</label>
             <input
               v-model="meetingForm.title"
               type="text"
@@ -981,7 +1564,9 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Starts On:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Starts On:')
+              }}</label>
               <input
                 v-model="meetingForm.starts_on"
                 type="datetime-local"
@@ -989,7 +1574,9 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Ends On:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Ends On:')
+              }}</label>
               <input
                 v-model="meetingForm.ends_on"
                 type="datetime-local"
@@ -999,7 +1586,9 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Status:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Status:')
+              }}</label>
               <select
                 v-model="meetingForm.status"
                 class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-sm focus:border-surface-gray-7 focus:outline-none"
@@ -1010,7 +1599,9 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Location / Video Link:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('Location / Video Link:')
+              }}</label>
               <input
                 v-model="meetingForm.location"
                 type="text"
@@ -1020,7 +1611,9 @@
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('Meeting Notes / Description:') }}</label>
+            <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+              __('Meeting Notes / Description:')
+            }}</label>
             <textarea
               v-model="meetingForm.description"
               rows="4"
@@ -1032,12 +1625,18 @@
       </template>
       <template #actions>
         <div class="flex justify-end gap-2">
-          <Button variant="subtle" :label="__('Cancel')" @click="showMeetingModal = false" />
+          <Button
+            variant="subtle"
+            :label="__('Cancel')"
+            @click="showMeetingModal = false"
+          />
           <Button
             variant="solid"
             :label="__('Schedule Meeting')"
             :loading="actionLoading"
-            :disabled="!meetingForm.title || !meetingForm.starts_on || actionLoading"
+            :disabled="
+              !meetingForm.title || !meetingForm.starts_on || actionLoading
+            "
             @click="submitMeeting"
           />
         </div>
@@ -1076,7 +1675,9 @@
 
           <div v-if="showCcBcc" class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('CC:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('CC:')
+              }}</label>
               <input
                 v-model="emailForm.cc"
                 type="text"
@@ -1085,7 +1686,9 @@
               />
             </div>
             <div>
-              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{ __('BCC:') }}</label>
+              <label class="block text-xs font-medium text-ink-gray-6 mb-1">{{
+                __('BCC:')
+              }}</label>
               <input
                 v-model="emailForm.bcc"
                 type="text"
@@ -1105,7 +1708,10 @@
             :recipientCount="1"
             :sampleRecipient="{
               full_name: contact?.full_name || 'Prospect',
-              first_name: contact?.first_name || contact?.full_name?.split(' ')[0] || 'there',
+              first_name:
+                contact?.first_name ||
+                contact?.full_name?.split(' ')[0] ||
+                'there',
               organization: contact?.company_name || 'Organization',
               email: emailForm.recipient,
             }"
@@ -1116,7 +1722,9 @@
           <!-- Attachments Section -->
           <div class="space-y-2 border-t pt-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-ink-gray-6">{{ __('Attachments') }}</span>
+              <span class="text-xs font-medium text-ink-gray-6">{{
+                __('Attachments')
+              }}</span>
               <FileUploader @success="handleAttachmentUpload">
                 <template #default="{ openFileSelector, uploading }">
                   <Button
@@ -1130,7 +1738,10 @@
                 </template>
               </FileUploader>
             </div>
-            <div v-if="emailForm.attachments.length" class="flex flex-wrap gap-2">
+            <div
+              v-if="emailForm.attachments.length"
+              class="flex flex-wrap gap-2"
+            >
               <div
                 v-for="(att, idx) in emailForm.attachments"
                 :key="idx"
@@ -1167,7 +1778,10 @@
               size="sm"
               iconLeft="lucide-pen"
               :label="__('Edit')"
-              @click="activityVisualEditorRef && (activityVisualEditorRef.activeMode = 'edit')"
+              @click="
+                activityVisualEditorRef &&
+                (activityVisualEditorRef.activeMode = 'edit')
+              "
             />
           </div>
           <div class="flex items-center gap-2">
@@ -1180,7 +1794,12 @@
               variant="solid"
               :label="__('Send Email')"
               :loading="emailSending"
-              :disabled="!emailForm.recipient || !emailForm.subject || !emailForm.content || emailSending"
+              :disabled="
+                !emailForm.recipient ||
+                !emailForm.subject ||
+                !emailForm.content ||
+                emailSending
+              "
               @click="submitEmail"
             />
           </div>
@@ -1189,7 +1808,11 @@
     </Dialog>
 
     <!-- 6. Email Templates Modal -->
-    <Dialog v-if="props.allowEmail" v-model:open="showTemplateModal" :size="'lg'">
+    <Dialog
+      v-if="props.allowEmail"
+      v-model:open="showTemplateModal"
+      :size="'lg'"
+    >
       <template #title>
         <div class="text-lg font-semibold text-ink-gray-9">
           {{ __('Select Email Template') }}
@@ -1203,12 +1826,17 @@
               v-model="templateSearchQuery"
               type="text"
               class="w-full rounded-md border border-outline-gray-2 bg-surface-white px-3 py-2 text-xs focus:border-surface-gray-7 focus:outline-none placeholder:text-ink-gray-4"
-              :placeholder="__('Search email templates by name, subject, or content...')"
+              :placeholder="
+                __('Search email templates by name, subject, or content...')
+              "
             />
           </div>
 
           <!-- Templates List -->
-          <div v-if="filteredTemplates.length" class="max-h-96 space-y-2.5 overflow-y-auto pr-1">
+          <div
+            v-if="filteredTemplates.length"
+            class="max-h-96 space-y-2.5 overflow-y-auto pr-1"
+          >
             <div
               v-for="tpl in filteredTemplates"
               :key="tpl.name"
@@ -1216,7 +1844,9 @@
               @click="selectTemplate(tpl)"
             >
               <div class="flex items-center justify-between mb-1">
-                <span class="text-sm font-semibold text-ink-gray-9 group-hover:text-ink-primary">
+                <span
+                  class="text-sm font-semibold text-ink-gray-9 group-hover:text-ink-primary"
+                >
                   {{ tpl.name }}
                 </span>
                 <Button
@@ -1226,10 +1856,17 @@
                   @click.stop="selectTemplate(tpl)"
                 />
               </div>
-              <div v-if="tpl.subject" class="text-xs font-medium text-ink-gray-7 mb-1">
-                <span class="text-ink-gray-5">{{ __('Subject:') }}</span> {{ tpl.subject }}
+              <div
+                v-if="tpl.subject"
+                class="text-xs font-medium text-ink-gray-7 mb-1"
+              >
+                <span class="text-ink-gray-5">{{ __('Subject:') }}</span>
+                {{ tpl.subject }}
               </div>
-              <div v-if="tpl.preview" class="text-xs text-ink-gray-6 line-clamp-2">
+              <div
+                v-if="tpl.preview"
+                class="text-xs text-ink-gray-6 line-clamp-2"
+              >
                 {{ tpl.preview }}
               </div>
             </div>
@@ -1240,14 +1877,22 @@
             v-else
             class="flex flex-col items-center justify-center p-8 text-center text-ink-gray-5"
           >
-            <span class="text-sm font-medium">{{ __('No email templates found') }}</span>
-            <span class="text-xs text-ink-gray-4 mt-1">{{ __('Try adjusting your search query.') }}</span>
+            <span class="text-sm font-medium">{{
+              __('No email templates found')
+            }}</span>
+            <span class="text-xs text-ink-gray-4 mt-1">{{
+              __('Try adjusting your search query.')
+            }}</span>
           </div>
         </div>
       </template>
       <template #actions>
         <div class="flex justify-end">
-          <Button variant="subtle" :label="__('Close')" @click="showTemplateModal = false" />
+          <Button
+            variant="subtle"
+            :label="__('Close')"
+            @click="showTemplateModal = false"
+          />
         </div>
       </template>
     </Dialog>
@@ -1286,7 +1931,17 @@ import CallLogDetailModal from '@/components/Modals/CallLogDetailModal.vue'
 import UpdateStatusModal from '@/components/Modals/UpdateStatusModal.vue'
 import CheckCircleIcon from '@/components/Icons/CheckCircleIcon.vue'
 import { globalStore } from '@/stores/global'
-import { Badge, Button, Dialog, Dropdown, Avatar, FileUploader, toast, createResource, call } from 'frappe-ui'
+import {
+  Badge,
+  Button,
+  Dialog,
+  Dropdown,
+  Avatar,
+  FileUploader,
+  toast,
+  createResource,
+  call,
+} from 'frappe-ui'
 import { Editor, EditorContent, EditorFixedMenu } from 'frappe-ui/editor'
 import { buildEditorExtensions, formToolbar } from '@/components/editor/config'
 import { formatDate, sanitizeHTML } from '@/utils'
@@ -1300,6 +1955,7 @@ const props = defineProps({
   allowEmail: { type: Boolean, default: false },
   taskId: { type: [String, Number], default: null },
   showUpdateStatus: { type: Boolean, default: false },
+  navyTheme: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['newDeal', 'taskStatusUpdated'])
@@ -1315,7 +1971,10 @@ function toggleActivityExpand(key) {
 
 function stripHTML(html) {
   if (!html) return ''
-  return html.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim()
+  return html
+    .replace(/<[^>]*>?/gm, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 // Modals visibility
@@ -1337,7 +1996,9 @@ function onStatusUpdated(res) {
 
 function getEmailContent(emailName) {
   if (!emailName) return ''
-  const em = (activitiesData.value?.emails || []).find((e) => e.name === emailName)
+  const em = (activitiesData.value?.emails || []).find(
+    (e) => e.name === emailName,
+  )
   return em?.content || ''
 }
 
@@ -1425,7 +2086,9 @@ async function selectTemplate(tpl) {
       toast.success(__('Template "{0}" applied', [tpl.name]))
     }
   } catch (err) {
-    toast.error(err.messages?.[0] || err.message || __('Failed to apply template'))
+    toast.error(
+      err.messages?.[0] || err.message || __('Failed to apply template'),
+    )
   }
 }
 
@@ -1444,7 +2107,7 @@ const emailForm = reactive({
 
 function openEmailModal() {
   const c = props.contact || {}
-  emailForm.recipient = c.email_id || (c.email_ids?.[0]?.email_id || '')
+  emailForm.recipient = c.email_id || c.email_ids?.[0]?.email_id || ''
   emailForm.subject = c.full_name ? `Follow-up: ${c.full_name}` : ''
   emailForm.content = ''
   emailForm.cc = ''
@@ -1491,8 +2154,14 @@ async function submitEmail() {
       attachments: emailForm.attachments.length ? emailForm.attachments : null,
     })
 
-    const isSent = res?.delivery_status === 'Sent' || res?.queue_status === 'Sent'
-    toast.success(res?.message || (isSent ? __('Email sent successfully') : __('Email queued successfully')))
+    const isSent =
+      res?.delivery_status === 'Sent' || res?.queue_status === 'Sent'
+    toast.success(
+      res?.message ||
+        (isSent
+          ? __('Email sent successfully')
+          : __('Email queued successfully')),
+    )
     showEmailModal.value = false
     emailForm.content = ''
     emailForm.attachments = []
@@ -1534,7 +2203,7 @@ watch(
   () => props.contact,
   (c) => {
     if (c) {
-      callForm.phone = c.mobile_no || (c.phone_nos?.[0]?.phone || '')
+      callForm.phone = c.mobile_no || c.phone_nos?.[0]?.phone || ''
     }
   },
   { immediate: true },
@@ -1554,7 +2223,9 @@ const emailsList = computed(() => activitiesData.value.emails || [])
 const callsList = computed(() => activitiesData.value.calls || [])
 const notesList = computed(() => activitiesData.value.notes || [])
 const meetingsList = computed(() => activitiesData.value.meetings || [])
-const statusUpdatesList = computed(() => activitiesData.value.status_updates || [])
+const statusUpdatesList = computed(
+  () => activitiesData.value.status_updates || [],
+)
 
 const tabList = computed(() => {
   const tabs = [
@@ -1675,7 +2346,13 @@ function getDeliveryStatusTheme(status) {
   if (s === 'replied') return 'teal'
   if (s === 'sent') return 'green'
   if (s === 'sending' || s === 'queued' || s === 'scheduled') return 'blue'
-  if (s === 'error' || s === 'rejected' || s === 'bounced' || s === 'soft-bounced') return 'red'
+  if (
+    s === 'error' ||
+    s === 'rejected' ||
+    s === 'bounced' ||
+    s === 'soft-bounced'
+  )
+    return 'red'
   if (s === 'read' || s === 'opened' || s === 'clicked') return 'purple'
   return 'gray'
 }
@@ -1690,7 +2367,9 @@ async function submitCall() {
     // Parse duration if mm:ss
     let durationSeconds = 0
     if (String(callForm.duration).includes(':')) {
-      const [m, s] = String(callForm.duration).split(':').map((n) => parseInt(n) || 0)
+      const [m, s] = String(callForm.duration)
+        .split(':')
+        .map((n) => parseInt(n) || 0)
       durationSeconds = m * 60 + s
     } else {
       durationSeconds = parseInt(callForm.duration) || 0
@@ -1747,7 +2426,9 @@ async function submitMeeting() {
       contact: props.contactId,
       title: meetingForm.title,
       starts_on: meetingForm.starts_on.replace('T', ' ') + ':00',
-      ends_on: meetingForm.ends_on ? meetingForm.ends_on.replace('T', ' ') + ':00' : meetingForm.starts_on.replace('T', ' ') + ':00',
+      ends_on: meetingForm.ends_on
+        ? meetingForm.ends_on.replace('T', ' ') + ':00'
+        : meetingForm.starts_on.replace('T', ' ') + ':00',
       description: meetingForm.description || null,
       status: meetingForm.status,
       location: meetingForm.location || null,
@@ -1758,7 +2439,9 @@ async function submitMeeting() {
     meetingForm.description = ''
     activitiesResource.reload()
   } catch (err) {
-    toast.error(err.messages?.[0] || err.message || __('Failed to schedule meeting'))
+    toast.error(
+      err.messages?.[0] || err.message || __('Failed to schedule meeting'),
+    )
   } finally {
     actionLoading.value = false
   }
@@ -1769,4 +2452,3 @@ defineExpose({
   openEmailModal,
 })
 </script>
-

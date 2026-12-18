@@ -8,12 +8,12 @@
        column falls through to the white page canvas. The token cannot be
        overridden on the Sidebar element itself — `bg-surface-sidebar` is emitted
        after `bg-surface-gray-1` in the utilities layer and would win. -->
-  <div class="relative flex h-full bg-surface-gray-1">
+  <div class="relative flex h-full bg-[#082348]">
     <Sidebar
       v-model:collapsed="isSidebarCollapsed"
       :collapsible="!mobile"
       :width="mobile ? '260px' : undefined"
-      class="border-r border-outline-gray-1"
+      class="crm-navy-sidebar !bg-[#082348] border-r border-white/10 text-slate-200"
     >
       <div class="flex h-full flex-col p-2">
         <UserDropdown :isCollapsed="isCollapsed" />
@@ -25,15 +25,23 @@
           <SidebarItem
             v-if="!bookingHubOnly"
             :label="__('Search')"
+            class="crm-navy-search rounded-lg border border-white/10 bg-white/10 hover:bg-white/15"
             @click="onSearchClick"
           >
             <template #prefix>
-              <LucideSearch class="size-4 text-ink-gray-7" />
+              <LucideSearch class="size-4 text-slate-300" />
             </template>
-            <span class="flex-1 truncate text-sm leading-tighter">
+            <span
+              class="flex-1 truncate text-sm leading-tighter text-slate-200"
+            >
               {{ __('Search') }}
             </span>
-            <KeyboardShortcut v-if="!mobile" class="mr-2" meta bg>
+            <KeyboardShortcut
+              v-if="!mobile"
+              class="mr-2 !bg-white/10 !text-slate-300 !border-white/15"
+              meta
+              bg
+            >
               K
             </KeyboardShortcut>
           </SidebarItem>
@@ -51,7 +59,7 @@
                 :icon="LucideLayoutDashboard"
                 class="size-4"
                 :class="
-                  activeItem === 'Dashboard' ? '!text-white' : 'text-ink-gray-7'
+                  activeItem === 'Dashboard' ? '!text-white' : 'text-slate-300'
                 "
               />
             </template>
@@ -82,12 +90,12 @@
                   :class="
                     mobile && activeItem === 'Notifications'
                       ? '!text-white'
-                      : 'text-ink-gray-7'
+                      : 'text-slate-300'
                   "
                 />
                 <span
                   v-if="isCollapsed && unreadNotificationsCount"
-                  class="absolute -right-1 -top-1 size-1.5 rounded-full bg-surface-gray-9 ring-1 ring-[var(--surface-gray-1)]"
+                  class="absolute -right-1 -top-1 size-1.5 rounded-full bg-[#1a73e8] ring-1 ring-[#082348]"
                 />
               </span>
             </template>
@@ -98,9 +106,9 @@
             </span>
             <Badge
               v-if="unreadNotificationsCount"
-              class="mr-2"
+              class="mr-2 !bg-[#1a73e8] !text-white"
               :label="unreadNotificationsCount"
-              variant="subtle"
+              variant="solid"
             />
           </SidebarItem>
 
@@ -119,7 +127,7 @@
                 :class="
                   activeItem === 'Booking Hub'
                     ? '!text-white'
-                    : 'text-ink-gray-7'
+                    : 'text-slate-300'
                 "
               />
             </template>
@@ -141,13 +149,13 @@
           >
             <SidebarLabel
               divider
-              class="mb-1 mt-4 select-none"
+              class="mb-1 mt-4 select-none !text-[#8ba6c7]"
               :class="!isCollapsed && 'cursor-pointer'"
               @click="toggleSection(section.name)"
             >
               <span class="flex items-center gap-1.5">
                 <span
-                  class="lucide-chevron-down -ml-0.5 size-4 shrink-0 text-ink-gray-9 transition-transform duration-300 ease-in-out"
+                  class="lucide-chevron-down -ml-0.5 size-4 shrink-0 text-[#8ba6c7] transition-transform duration-300 ease-in-out"
                   :class="{ 'rotate-180': isSectionOpened(section.name) }"
                   aria-hidden="true"
                 />
@@ -175,10 +183,7 @@
                       @click="toggleCallingSubmenu"
                     >
                       <template #prefix>
-                        <Icon
-                          :icon="link.icon"
-                          class="size-4 text-ink-gray-7"
-                        />
+                        <Icon :icon="link.icon" class="size-4 text-slate-300" />
                       </template>
                       <span class="flex-1 truncate text-sm leading-tighter">
                         {{ __(link.label) }}
@@ -186,7 +191,7 @@
                       <template #suffix>
                         <span
                           v-if="!isCollapsed"
-                          class="lucide-chevron-down mr-1 size-3.5 shrink-0 text-ink-gray-6 transition-transform duration-200"
+                          class="lucide-chevron-down mr-1 size-3.5 shrink-0 text-slate-300 transition-transform duration-200"
                           :class="{ 'rotate-180': isCallingOpened }"
                           aria-hidden="true"
                         />
@@ -224,7 +229,7 @@
                               :class="
                                 activeItem === sublink.key
                                   ? '!text-white'
-                                  : 'text-ink-gray-7'
+                                  : 'text-slate-300'
                               "
                             />
                           </template>
@@ -258,7 +263,7 @@
                           :class="
                             activeItem === link.key
                               ? '!text-white'
-                              : 'text-ink-gray-7'
+                              : 'text-slate-300'
                           "
                         />
                       </template>
@@ -292,13 +297,13 @@
                 <SidebarLabel
                   v-if="!hide"
                   divider
-                  class="mb-1 mt-4 select-none"
+                  class="mb-1 mt-4 select-none !text-[#8ba6c7]"
                   :class="!isCollapsed && 'cursor-pointer'"
                   @click="toggle()"
                 >
                   <span class="flex items-center gap-1.5">
                     <span
-                      class="lucide-chevron-down -ml-0.5 size-4 shrink-0 text-ink-gray-9 transition-transform duration-300 ease-in-out"
+                      class="lucide-chevron-down -ml-0.5 size-4 shrink-0 text-[#8ba6c7] transition-transform duration-300 ease-in-out"
                       :class="{ 'rotate-180': opened }"
                       aria-hidden="true"
                     />
@@ -323,7 +328,7 @@
                       :class="
                         activeItem === link.key
                           ? '!text-white'
-                          : 'text-ink-gray-7'
+                          : 'text-slate-300'
                       "
                     />
                   </template>
@@ -374,7 +379,7 @@
             @click="toggleHelpModal"
           >
             <template #prefix>
-              <HelpIcon class="size-4 text-ink-gray-7" />
+              <HelpIcon class="size-4 text-slate-300" />
             </template>
           </SidebarItem>
           <SidebarItem
@@ -383,7 +388,7 @@
           >
             <template #prefix>
               <CollapseSidebar
-                class="size-4 text-ink-gray-7 duration-300 ease-in-out"
+                class="size-4 text-slate-300 duration-300 ease-in-out"
                 :class="{ '[transform:rotateY(180deg)]': isCollapsed }"
               />
             </template>
@@ -462,7 +467,7 @@ import { useBroadcast } from '@/composables/useBroadcast.js'
 import { call, Sidebar, SidebarItem, SidebarLabel, Tooltip } from 'frappe-ui'
 
 const NAVY_ACTIVE_CLASS =
-  '!bg-[#0c3c78] !text-white shadow-sm shadow-blue-950/20 rounded-lg [&_span]:!text-white [&_svg]:!text-white hover:!bg-[#0a3366]'
+  '!bg-[#1a73e8] !text-white shadow-sm shadow-blue-950/30 rounded-lg [&_span]:!text-white [&_svg]:!text-white hover:!bg-[#1666c5]'
 import { SignupBanner } from '@framework/ui/components/SignupBanner'
 import { TrialBanner } from '@framework/ui/components/TrialBanner'
 import {
@@ -1138,3 +1143,43 @@ const articles = ref([
   },
 ])
 </script>
+
+<style scoped>
+.crm-navy-sidebar,
+.crm-navy-sidebar :deep(> div) {
+  background-color: #082348 !important;
+  color: #e2e8f0;
+}
+
+.crm-navy-sidebar :deep(button),
+.crm-navy-sidebar :deep(a) {
+  color: #dbe7f5;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.crm-navy-sidebar :deep(button:hover),
+.crm-navy-sidebar :deep(a:hover) {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.crm-navy-sidebar :deep(.text-ink-gray-9),
+.crm-navy-sidebar :deep(.text-ink-gray-8),
+.crm-navy-sidebar :deep(.text-ink-gray-7) {
+  color: #ffffff !important;
+}
+
+.crm-navy-sidebar :deep(.text-ink-gray-6),
+.crm-navy-sidebar :deep(.text-ink-gray-5) {
+  color: #b7cae2 !important;
+}
+
+.crm-navy-sidebar :deep(.border-t),
+.crm-navy-sidebar :deep(.border-b),
+.crm-navy-sidebar :deep(.border-outline-gray-1),
+.crm-navy-sidebar :deep(.border-outline-gray-2) {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+</style>

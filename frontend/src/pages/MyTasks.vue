@@ -1,16 +1,16 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9"
+    class="flex h-full flex-col overflow-y-auto bg-[#f4f7fb] dark:bg-surface-gray-9"
   >
     <!-- Header -->
     <header
-      class="relative z-30 flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-2 px-6 py-3.5 dark:border-outline-gray-7"
+      class="relative z-30 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-6 py-3.5 dark:border-outline-gray-7 dark:bg-surface-gray-9"
     >
       <div class="flex items-center gap-3">
         <div
-          class="flex size-8 items-center justify-center rounded bg-surface-gray-2 text-ink-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-3"
+          class="flex size-10 items-center justify-center rounded-xl border border-blue-100 bg-[#eef5ff] text-[#0c3c78] shadow-2xs dark:bg-surface-gray-8 dark:text-ink-gray-3"
         >
-          <TaskIcon class="size-4.5" />
+          <TaskIcon class="size-5" />
         </div>
         <div>
           <h1 class="text-lg font-semibold text-ink-gray-9 dark:text-ink-white">
@@ -29,7 +29,7 @@
         <Dropdown v-if="isAdmin" :options="userDropdownOptions">
           <button
             type="button"
-            class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-xs font-semibold text-ink-gray-8 shadow-2xs hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
+            class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-200 hover:bg-blue-50/40 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
           >
             <LucideUsers class="size-3.5 text-ink-gray-5" />
             <span>{{ selectedUserLabel }}</span>
@@ -48,10 +48,10 @@
         <div ref="filterDropdownContainerRef" class="relative z-50">
           <button
             type="button"
-            class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-xs font-semibold text-ink-gray-8 shadow-2xs transition-colors hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
+            class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-200 hover:bg-blue-50/40 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
             :class="
               totalActiveFiltersCount > 0
-                ? 'border-primary-500 text-primary-600 bg-primary-50/50 dark:bg-primary-950/20'
+                ? '!border-[#0c3c78] !text-[#0c3c78] !bg-[#eef5ff] dark:bg-blue-950/20'
                 : ''
             "
             @click="showFilterMenu = !showFilterMenu"
@@ -238,7 +238,7 @@
         <!-- 3. Export Button -->
         <button
           type="button"
-          class="flex items-center gap-1.5 rounded-lg border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-xs font-semibold text-ink-gray-8 shadow-2xs transition-colors hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
+          class="flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-colors hover:border-blue-200 hover:bg-blue-50/40 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
           @click="exportTasksToCSV"
         >
           <LucideDownload class="size-3.5 text-ink-gray-5" />
@@ -248,56 +248,54 @@
     </header>
 
     <!-- Main Content -->
-    <div class="flex-1 space-y-4 p-4 sm:p-5">
-      <!-- Status Tabs Bar (Compact horizontal layout matching reference) -->
-      <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-base px-3 py-2 shadow-xs dark:border-outline-gray-7"
-      >
-        <div class="flex items-center gap-2 overflow-x-auto">
-          <button
-            v-for="st in statusPills"
-            :key="st.value"
-            type="button"
-            class="flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs transition-all whitespace-nowrap focus:outline-none"
+    <div class="flex-1 space-y-4 p-4 sm:p-6">
+      <!-- Status Tabs Bar -->
+      <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+        <button
+          v-for="st in statusPills"
+          :key="st.value"
+          type="button"
+          class="flex items-center gap-2 rounded-xl px-4 py-2 text-xs transition-all whitespace-nowrap focus:outline-none"
+          :class="[
+            currentStatus === st.value
+              ? 'bg-[#0c3c78] text-white font-semibold shadow-sm shadow-blue-950/20 dark:bg-surface-white dark:text-ink-gray-9'
+              : 'border border-slate-200/90 bg-white text-slate-700 shadow-2xs hover:border-blue-200 hover:bg-blue-50/40 hover:text-[#0c3c78] dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-3 dark:hover:text-ink-white',
+          ]"
+          @click="currentStatus = st.value"
+        >
+          <span>{{ st.label }}</span>
+          <span
+            class="rounded-full px-2 py-0.5 text-[11px] font-bold leading-none"
             :class="[
               currentStatus === st.value
-                ? 'bg-[#18202f] text-white font-semibold shadow-xs dark:bg-surface-white dark:text-ink-gray-9'
-                : 'text-ink-gray-7 hover:bg-surface-gray-2 hover:text-ink-gray-9 dark:text-ink-gray-3 dark:hover:bg-surface-gray-8 dark:hover:text-ink-white',
+                ? 'bg-white/20 text-white dark:bg-surface-gray-8 dark:text-ink-gray-9'
+                : 'bg-slate-100 text-slate-800 dark:bg-surface-gray-8 dark:text-ink-gray-3',
             ]"
-            @click="currentStatus = st.value"
           >
-            <span>{{ st.label }}</span>
-            <span
-              class="rounded-full px-2 py-0.5 text-[11px] font-bold leading-none"
-              :class="[
-                currentStatus === st.value
-                  ? 'bg-white/20 text-white dark:bg-surface-gray-8 dark:text-ink-gray-9'
-                  : 'bg-surface-gray-2 text-ink-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-3',
-              ]"
-            >
-              {{ getCountForStatus(st.value) }}
-            </span>
-          </button>
-        </div>
+            {{ getCountForStatus(st.value) }}
+          </span>
+        </button>
       </div>
 
       <!-- Tasks Section -->
       <div
-        class="rounded border border-outline-gray-2 bg-surface-base shadow-sm dark:border-outline-gray-7"
+        class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <!-- Search & Info Toolbar with Bulk Actions -->
         <div
-          class="flex flex-wrap items-center justify-between gap-3 border-b border-outline-gray-2 px-4 py-2.5 dark:border-outline-gray-7"
+          class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-5 py-3 dark:border-outline-gray-7"
         >
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
             <h2
-              class="text-xs font-semibold text-ink-gray-9 dark:text-ink-white"
+              class="text-xs font-semibold text-slate-900 dark:text-ink-white"
             >
               {{ __('Tasks List') }}
             </h2>
-            <Badge variant="outline" size="sm">
+            <span
+              class="rounded-full bg-[#eef5ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#0c3c78] border border-blue-200/60"
+            >
               {{ totalTasksCount }} {{ __('tasks') }}
-            </Badge>
+            </span>
 
             <!-- Selected items indicator & Three-Dot Bulk Actions -->
             <template v-if="selectedCount">
@@ -327,7 +325,7 @@
               :placeholder="
                 __('Search prospect, company, email, country, timezone...')
               "
-              class="w-full rounded border border-outline-gray-2 bg-surface-white px-3 py-1.5 text-xs text-ink-gray-9 placeholder:text-ink-gray-4 focus:border-outline-gray-4 focus:outline-none dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:text-ink-white"
+              class="w-full rounded-xl border border-slate-200 bg-[#f8fafc] px-3.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0c3c78] focus:bg-white focus:outline-none dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:text-ink-white"
             />
           </div>
         </div>
@@ -336,7 +334,7 @@
         <div class="overflow-x-auto">
           <table class="w-full table-fixed text-left text-xs">
             <thead
-              class="bg-surface-gray-1 text-ink-gray-5 border-b border-outline-gray-2 dark:bg-surface-gray-8 dark:border-outline-gray-7"
+              class="bg-[#f1f5fb] text-slate-700 border-b border-slate-200/80 dark:bg-surface-gray-8 dark:border-outline-gray-7"
             >
               <tr>
                 <th class="w-[3%] px-1.5 py-1.5 text-center shrink-0">
@@ -412,9 +410,9 @@
               <tr
                 v-for="task in filteredTasks"
                 :key="task.name"
-                class="cursor-pointer transition-colors hover:bg-surface-gray-2/70 dark:hover:bg-surface-gray-8/70"
+                class="cursor-pointer transition-colors hover:bg-blue-50/40 dark:hover:bg-surface-gray-8/70"
                 :class="{
-                  'bg-surface-gray-1/40 dark:bg-surface-gray-8/30':
+                  'bg-blue-50/60 dark:bg-surface-gray-8/30':
                     selectedTaskSet.has(task.name),
                 }"
                 @click="handleRowClick(task)"
