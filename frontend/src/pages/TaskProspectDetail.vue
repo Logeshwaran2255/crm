@@ -35,7 +35,7 @@
       <!-- Convert to Lead Action Button: Dark navy button matching reference image -->
       <Button
         variant="solid"
-        class="!bg-[#18202f] !text-white hover:!bg-[#253248] shadow-xs"
+        class="!bg-[#0c3c78] !text-white hover:!bg-[#0a3264] !rounded-xl shadow-xs"
         :label="isAlreadyConverted ? __('View Lead') : __('Convert to Lead')"
         :iconLeft="
           isAlreadyConverted ? 'lucide-arrow-up-right' : 'lucide-user-check'
@@ -50,19 +50,19 @@
   <!-- 3-Column Page Layout Matching Reference Image -->
   <div
     v-if="contact.doc"
-    class="flex h-[calc(100vh-50px)] overflow-hidden bg-surface-gray-1 dark:bg-surface-gray-9"
+    class="flex flex-col lg:flex-row lg:h-[calc(100vh-50px)] overflow-y-auto lg:overflow-hidden bg-[#f4f7fb] dark:bg-surface-gray-9"
   >
-    <!-- LEFT COLUMN: Profile, Contact Info, Details (Width ~330px) -->
+    <!-- LEFT COLUMN: Profile, Contact Info, Details (Width ~320px) -->
     <div
-      class="w-[330px] shrink-0 border-r border-outline-gray-2 bg-surface-base p-4 overflow-y-auto space-y-3.5 dark:border-outline-gray-7 dark:bg-surface-gray-9"
+      class="w-full lg:w-[320px] shrink-0 bg-[#f4f7fb] p-4 lg:overflow-y-auto space-y-3.5 dark:bg-surface-gray-9"
     >
       <!-- 1. Prospect Profile Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <div class="flex items-center gap-3">
           <div
-            class="size-12 rounded-full overflow-hidden bg-surface-gray-3 flex items-center justify-center text-lg font-bold text-ink-gray-8 uppercase dark:bg-surface-gray-7 dark:text-ink-white shrink-0 shadow-2xs border border-outline-gray-2 dark:border-outline-gray-7"
+            class="size-12 rounded-full overflow-hidden bg-[#eef2ff] flex items-center justify-center text-lg font-bold text-[#4f46e5] uppercase dark:bg-surface-gray-7 dark:text-ink-white shrink-0 shadow-2xs border border-indigo-200/70 dark:border-outline-gray-7"
           >
             <img
               v-if="prospectCountryIso && !flagLoadError"
@@ -117,7 +117,7 @@
                 :disabled="!contact.doc?.custom_linkedin"
                 @click="
                   contact.doc?.custom_linkedin &&
-                    openExternalUrl(contact.doc.custom_linkedin)
+                  openExternalUrl(contact.doc.custom_linkedin)
                 "
               >
                 <LinkedInIcon class="size-3.5" />
@@ -143,7 +143,7 @@
                 :disabled="!contact.doc?.custom_website"
                 @click="
                   contact.doc?.custom_website &&
-                    openExternalUrl(contact.doc.custom_website)
+                  openExternalUrl(contact.doc.custom_website)
                 "
               >
                 <WebsiteIcon class="size-3.5" />
@@ -169,7 +169,7 @@
                 :disabled="!contact.doc?.custom_upwork"
                 @click="
                   contact.doc?.custom_upwork &&
-                    openExternalUrl(contact.doc.custom_upwork)
+                  openExternalUrl(contact.doc.custom_upwork)
                 "
               >
                 <UpworkIcon class="size-3.5" />
@@ -191,16 +191,16 @@
 
         <!-- Dynamic Greeting & Local Time Row -->
         <div
-          class="flex items-center gap-1.5 text-xs text-ink-gray-6 bg-surface-gray-1 px-2.5 py-1.5 rounded-lg dark:bg-surface-gray-7 dark:text-ink-gray-3"
+          class="flex items-center gap-1.5 text-xs text-slate-600 bg-[#f4f7fb] px-2.5 py-1.5 rounded-xl dark:bg-surface-gray-7 dark:text-ink-gray-3"
         >
-          <span class="lucide-clock size-3.5 text-ink-gray-5 shrink-0" />
+          <span class="lucide-clock size-3.5 text-slate-500 shrink-0" />
           <span class="truncate">{{ prospectLocalTime.display }}</span>
         </div>
       </div>
 
       <!-- 2. Contact Info Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <h3
           class="text-xs font-bold uppercase tracking-wider text-ink-gray-9 dark:text-ink-white"
@@ -517,7 +517,7 @@
         <div v-else class="pt-2">
           <button
             type="button"
-            class="w-full py-2.5 px-4 rounded-lg bg-[#18202f] hover:bg-[#253248] text-white flex items-center justify-center gap-2 text-xs font-bold transition-colors shadow-xs cursor-pointer disabled:opacity-50"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#0c3c78] hover:bg-[#0a3264] text-white flex items-center justify-center gap-2 text-xs font-bold transition-colors shadow-xs cursor-pointer disabled:opacity-50"
             :disabled="!primaryPhone && !secondaryPhone"
             @click="handleCall(primaryPhone || secondaryPhone)"
           >
@@ -529,7 +529,7 @@
 
       <!-- 3. Details Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-2.5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-2.5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <h3
           class="text-xs font-bold uppercase tracking-wider text-ink-gray-9 dark:text-ink-white mb-2"
@@ -588,7 +588,7 @@
 
     <!-- CENTER COLUMN: Activity Feed & Tabs (flex-1) -->
     <div
-      class="flex-1 min-w-0 flex flex-col bg-surface-white border-r border-outline-gray-2 overflow-hidden dark:bg-surface-gray-8 dark:border-outline-gray-7"
+      class="flex-1 min-w-0 min-h-[420px] flex flex-col bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-blue-900/5 m-4 lg:mx-0 lg:my-4 overflow-hidden dark:bg-surface-gray-8 dark:border-outline-gray-7"
     >
       <ContactActivities
         ref="contactActivitiesRef"
@@ -597,6 +597,7 @@
         :taskId="taskData?.name || props.taskId"
         :allowEmail="true"
         :showUpdateStatus="true"
+        :navyTheme="true"
         :dealRows="rows"
         :dealColumns="columns"
         @newDeal="openDealModal"
@@ -606,11 +607,11 @@
 
     <!-- RIGHT COLUMN: Team on this contact, Related Organization, Other People (Width ~290px) -->
     <div
-      class="w-[290px] shrink-0 bg-surface-base p-4 overflow-y-auto space-y-3.5 dark:bg-surface-gray-9"
+      class="w-full lg:w-[290px] shrink-0 bg-[#f4f7fb] p-4 lg:overflow-y-auto space-y-3.5 dark:bg-surface-gray-9"
     >
       <!-- 1. Team on this Contact Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <h3
           class="text-[11px] font-bold uppercase tracking-wider text-ink-gray-5 dark:text-ink-gray-4"
@@ -659,7 +660,7 @@
 
       <!-- 2. Related Organization Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-2 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-2 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <h3
           class="text-[11px] font-bold uppercase tracking-wider text-ink-gray-5 dark:text-ink-gray-4"
@@ -689,7 +690,7 @@
 
       <!-- 3. Other People at Company Card -->
       <div
-        class="rounded-xl border border-outline-gray-2 bg-surface-white p-4 shadow-2xs space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
+        class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 space-y-3 dark:border-outline-gray-7 dark:bg-surface-gray-8"
       >
         <div
           class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-gray-5 dark:text-ink-gray-4"
