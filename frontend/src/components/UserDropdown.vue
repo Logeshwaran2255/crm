@@ -1,14 +1,14 @@
 <template>
-  <Dropdown :options="dropdownItems" v-bind="$attrs">
+  <Dropdown :options="dropdownItems" portal-to="body" v-bind="$attrs">
     <template #default="{ open }">
       <button
-        class="flex h-12 items-center rounded-5 py-2 duration-300 ease-in-out"
+        class="flex h-12 items-center rounded-lg py-2 duration-300 ease-in-out focus-visible:outline-2 focus-visible:outline-blue-300"
         :class="
           isCollapsed
             ? 'w-auto px-0'
             : open
-              ? 'w-full px-2 bg-surface-elevation-3 shadow-sm'
-              : 'w-full px-2 hover:bg-surface-gray-2'
+              ? 'w-full px-2 bg-[#1666c5] text-white shadow-sm'
+              : 'w-full px-2 text-[#dbe7f5] hover:bg-[#1666c5] hover:text-white'
         "
       >
         <BrandLogo v-model="brand" class="h-8 max-w-16 flex-shrink-0" />
@@ -20,10 +20,10 @@
               : 'ml-2 w-auto opacity-100'
           "
         >
-          <div class="text-base-medium leading-none text-ink-gray-9 truncate">
+          <div class="text-base-medium leading-none text-white truncate">
             {{ __(brand.name || 'CRM') }}
           </div>
-          <div class="mt-1 text-sm leading-none text-ink-gray-7 truncate">
+          <div class="mt-1 text-sm leading-none text-[#b7cae2] truncate">
             {{ user.full_name }}
           </div>
         </div>
@@ -36,7 +36,7 @@
           "
         >
           <span
-            class="lucide-chevron-down size-4 text-ink-gray-5"
+            class="lucide-chevron-down size-4 text-[#b7cae2]"
             aria-hidden="true"
           />
         </div>
