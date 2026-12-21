@@ -467,7 +467,7 @@ import { useBroadcast } from '@/composables/useBroadcast.js'
 import { call, Sidebar, SidebarItem, SidebarLabel, Tooltip } from 'frappe-ui'
 
 const NAVY_ACTIVE_CLASS =
-  '!bg-[#1a73e8] !text-white shadow-sm shadow-blue-950/30 rounded-lg [&_span]:!text-white [&_svg]:!text-white hover:!bg-[#1666c5]'
+  'crm-navy-active !bg-[#1a73e8] !text-white shadow-sm shadow-blue-950/30 rounded-lg [&_span]:!text-white [&_svg]:!text-white hover:!bg-[#1666c5]'
 import { SignupBanner } from '@framework/ui/components/SignupBanner'
 import { TrialBanner } from '@framework/ui/components/TrialBanner'
 import {
@@ -1148,34 +1148,78 @@ const articles = ref([
 .crm-navy-sidebar,
 .crm-navy-sidebar :deep(> div) {
   background-color: #082348 !important;
-  color: #e2e8f0;
+  color: #dbe7f5;
 }
 
-.crm-navy-sidebar :deep(button),
-.crm-navy-sidebar :deep(a) {
-  color: #dbe7f5;
+/* Default state for all SidebarItem rows */
+.crm-navy-sidebar :deep([data-slot='sidebar-item']) {
+  color: #dbe7f5 !important;
+  background-color: transparent;
   transition:
     background-color 150ms ease,
     color 150ms ease;
 }
 
-.crm-navy-sidebar :deep(button:hover),
-.crm-navy-sidebar :deep(a:hover) {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+.crm-navy-sidebar :deep([data-slot='sidebar-item'] svg),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'] span) {
+  color: #dbe7f5 !important;
+  transition: color 150ms ease;
 }
 
-.crm-navy-sidebar :deep(.text-ink-gray-9),
-.crm-navy-sidebar :deep(.text-ink-gray-8),
-.crm-navy-sidebar :deep(.text-ink-gray-7) {
+/* Hover state for inactive SidebarItem rows — overrides frappe-ui hover:bg-surface-gray-2 */
+.crm-navy-sidebar
+  :deep([data-slot='sidebar-item']:not([data-state='active']):hover) {
+  background-color: #1666c5 !important;
   color: #ffffff !important;
 }
 
-.crm-navy-sidebar :deep(.text-ink-gray-6),
-.crm-navy-sidebar :deep(.text-ink-gray-5) {
-  color: #b7cae2 !important;
+.crm-navy-sidebar
+  :deep([data-slot='sidebar-item']:not([data-state='active']):hover svg),
+.crm-navy-sidebar
+  :deep([data-slot='sidebar-item']:not([data-state='active']):hover span) {
+  color: #ffffff !important;
 }
 
+/* Active state for SidebarItem rows */
+.crm-navy-sidebar :deep([data-slot='sidebar-item'][data-state='active']),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-active) {
+  background-color: #1a73e8 !important;
+  color: #ffffff !important;
+}
+
+.crm-navy-sidebar :deep([data-slot='sidebar-item'][data-state='active']:hover),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-active:hover) {
+  background-color: #1666c5 !important;
+  color: #ffffff !important;
+}
+
+.crm-navy-sidebar :deep([data-slot='sidebar-item'][data-state='active'] svg),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'][data-state='active'] span),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-active svg),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-active span) {
+  color: #ffffff !important;
+}
+
+/* Keyboard focus indicator */
+.crm-navy-sidebar :deep([data-slot='sidebar-item'] a:focus-visible),
+.crm-navy-sidebar :deep([data-slot='sidebar-item'] button:focus-visible) {
+  outline: 2px solid #93c5fd !important;
+  outline-offset: -2px;
+  color: #ffffff !important;
+}
+
+/* Search bar styling */
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-search) {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.crm-navy-sidebar :deep([data-slot='sidebar-item'].crm-navy-search:hover) {
+  background-color: #1666c5 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Section labels & dividers */
 .crm-navy-sidebar :deep(.border-t),
 .crm-navy-sidebar :deep(.border-b),
 .crm-navy-sidebar :deep(.border-outline-gray-1),

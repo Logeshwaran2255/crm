@@ -1,23 +1,23 @@
 <template>
   <div
-    class="flex h-full flex-col overflow-y-auto bg-surface-white dark:bg-surface-gray-9"
+    class="flex h-full flex-col overflow-y-auto bg-[#f4f7fb] dark:bg-surface-gray-9"
   >
     <!-- Breadcrumbs and Header -->
     <header
-      class="border-b border-outline-gray-2 px-6 py-4 dark:border-outline-gray-7"
+      class="border-b border-slate-200/80 bg-white px-6 py-4 dark:border-outline-gray-7 dark:bg-surface-gray-9"
     >
       <!-- Breadcrumb navigation -->
-      <div class="mb-2 flex items-center gap-1.5 text-xs text-ink-gray-5">
+      <div class="mb-2 flex items-center gap-1.5 text-xs text-[#71829b]">
         <router-link
           to="/dashboard"
-          class="flex items-center hover:text-ink-gray-8 dark:hover:text-ink-gray-3"
+          class="flex items-center hover:text-[#102a50] dark:hover:text-ink-gray-3"
         >
-          <LucideHome class="size-3.5 text-ink-gray-4" />
+          <LucideHome class="size-3.5 text-[#71829b]" />
         </router-link>
         <span>&gt;</span>
         <span>{{ __('Calling') }}</span>
         <span>/</span>
-        <span class="font-medium text-ink-gray-9 dark:text-ink-white">{{
+        <span class="font-semibold text-[#102a50] dark:text-ink-white">{{
           __('Dial Pad')
         }}</span>
       </div>
@@ -25,38 +25,37 @@
       <!-- Main Header Row -->
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2.5">
+            <div
+              class="flex size-8 items-center justify-center rounded-xl border border-blue-200/70 bg-[#eef5ff] text-[#1a73e8]"
+            >
+              <PhoneIcon class="size-4" />
+            </div>
             <h1
-              class="text-xl font-bold tracking-tight text-ink-gray-9 dark:text-ink-white"
+              class="text-xl font-bold tracking-tight text-[#102a50] dark:text-ink-white"
             >
               {{ __('Dial Pad') }}
             </h1>
-            <span class="text-ink-gray-4">•</span>
-            <span
-              class="text-sm font-medium text-ink-gray-6 dark:text-ink-gray-4"
-            >
-              {{ __('power dialer') }}
-            </span>
           </div>
-          <p class="mt-0.5 text-xs text-ink-gray-5">
+          <p class="mt-1 text-xs text-[#71829b]">
             {{
               __(
-                'One queue, zero busywork. AI dials, logs, transcribes and coaches — you just talk.',
+                'One platform. Zero boundaries. All calls, logs, transcripts and coaching — you just talk.',
               )
             }}
           </p>
         </div>
 
         <!-- Top Right: Provider & From / Caller ID Dropdown -->
-        <div class="flex flex-wrap items-center gap-2 relative">
+        <div class="flex flex-wrap items-center gap-2.5 relative">
           <div
             v-if="isJustCallEnabled"
-            class="flex items-center gap-1.5 rounded-lg border border-outline-gray-2 bg-surface-base px-2.5 py-1 text-xs dark:border-outline-gray-7"
+            class="flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs shadow-2xs dark:border-outline-gray-7 dark:bg-surface-gray-8"
           >
-            <span class="text-ink-gray-5">{{ __('Provider:') }}</span>
+            <span class="text-[#71829b]">{{ __('Provider:') }}</span>
             <select
               v-model="selectedProvider"
-              class="bg-transparent font-semibold text-ink-gray-9 focus:outline-none dark:text-ink-white"
+              class="bg-transparent font-semibold text-[#102a50] focus:outline-none dark:text-ink-white"
             >
               <option value="Twilio">Twilio</option>
               <option value="JustCall">JustCall</option>
@@ -69,27 +68,27 @@
             >
               <button
                 type="button"
-                class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-xs font-medium text-ink-gray-8 shadow-xs hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:text-ink-gray-2 dark:hover:bg-surface-gray-8"
+                class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-[#102a50] shadow-2xs hover:border-blue-200 hover:bg-[#eef5ff]/50 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
               >
-                <span class="text-ink-gray-5">{{ __('JustCall:') }}</span>
-                <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+                <span class="text-[#71829b]">{{ __('JustCall:') }}</span>
+                <span class="font-semibold text-[#102a50] dark:text-ink-white">
                   {{ selectedJustCallNumber || __('Select number') }}
                 </span>
-                <span class="lucide-chevron-down size-3.5 text-ink-gray-5" />
+                <span class="lucide-chevron-down size-3.5 text-[#71829b]" />
               </button>
             </Dropdown>
             <div
               v-else-if="justCallNumbers.length === 1"
-              class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-xs font-medium text-ink-gray-8 shadow-xs dark:border-outline-gray-7 dark:text-ink-gray-2"
+              class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-[#102a50] shadow-2xs dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
             >
-              <span class="text-ink-gray-5">{{ __('JustCall:') }}</span>
-              <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+              <span class="text-[#71829b]">{{ __('JustCall:') }}</span>
+              <span class="font-semibold text-[#102a50] dark:text-ink-white">
                 {{ selectedJustCallNumber }}
               </span>
             </div>
             <div
               v-else
-              class="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800"
+              class="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800"
             >
               <span>{{ __('No JustCall number synced') }}</span>
             </div>
@@ -102,23 +101,23 @@
             >
               <button
                 type="button"
-                class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-xs font-medium text-ink-gray-8 shadow-xs hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:text-ink-gray-2 dark:hover:bg-surface-gray-8"
+                class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-[#102a50] shadow-2xs hover:border-blue-200 hover:bg-[#eef5ff]/50 dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
               >
-                <span class="text-ink-gray-5">{{ __('From:') }}</span>
-                <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+                <span class="text-[#71829b]">{{ __('From:') }}</span>
+                <span class="font-semibold text-[#102a50] dark:text-ink-white">
                   {{ selectedCallerId?.label }}
                 </span>
-                <span class="lucide-chevron-down size-3.5 text-ink-gray-5" />
+                <span class="lucide-chevron-down size-3.5 text-[#71829b]" />
               </button>
             </Dropdown>
 
             <!-- Single authorized number: display directly without dropdown -->
             <div
               v-else-if="callerIds.length === 1 && selectedCallerId"
-              class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-xs font-medium text-ink-gray-8 shadow-xs dark:border-outline-gray-7 dark:text-ink-gray-2"
+              class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-[#102a50] shadow-2xs dark:border-outline-gray-7 dark:bg-surface-gray-8 dark:text-ink-gray-2"
             >
-              <span class="text-ink-gray-5">{{ __('From:') }}</span>
-              <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+              <span class="text-[#71829b]">{{ __('From:') }}</span>
+              <span class="font-semibold text-[#102a50] dark:text-ink-white">
                 {{ selectedCallerId.label }}
               </span>
             </div>
@@ -126,7 +125,7 @@
             <!-- Loading state -->
             <div
               v-else-if="loadingCallerIds"
-              class="flex items-center gap-2 rounded-lg border border-outline-gray-2 bg-surface-base px-3 py-1.5 text-xs font-medium text-ink-gray-5 dark:border-outline-gray-7"
+              class="flex items-center gap-2 rounded-xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-medium text-[#71829b] dark:border-outline-gray-7"
             >
               <span>{{ __('Loading caller ID...') }}</span>
             </div>
@@ -134,7 +133,7 @@
             <!-- Configuration error / No authorized numbers available -->
             <div
               v-else
-              class="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-300"
+              class="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/30 dark:text-amber-300"
               :title="
                 callerIdError ||
                 __('No authorized Twilio caller ID numbers configured.')
@@ -151,60 +150,80 @@
     </header>
 
     <!-- Main 3-Column Layout -->
-    <div class="flex-1 p-6">
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+    <div class="flex-1 p-5 sm:p-6">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
         <!-- ========================================== -->
         <!-- COLUMN 1: LEFT (Keypad & My Task Numbers) -->
         <!-- ========================================== -->
         <div class="flex flex-col gap-5 lg:col-span-4">
           <!-- Keypad Card -->
           <div
-            class="rounded-2xl border border-outline-gray-2 bg-surface-white p-5 shadow-xs dark:border-outline-gray-7 dark:bg-surface-gray-8"
+            class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
           >
             <!-- Number Input & Country Code -->
             <div class="mb-4">
               <div
-                class="flex items-center gap-2 rounded-xl border border-outline-gray-2 bg-surface-gray-1 p-1.5 dark:border-outline-gray-7 dark:bg-surface-gray-9"
+                class="flex items-center gap-2 rounded-xl bg-[#082348] p-1.5 shadow-xs"
               >
                 <!-- Country Code Selector Dropdown -->
                 <Dropdown :options="countryCodeOptions">
                   <button
                     type="button"
-                    class="flex items-center gap-1 rounded-lg bg-surface-white px-2 py-1.5 text-xs font-semibold text-ink-gray-8 shadow-2xs hover:bg-surface-gray-2 dark:bg-surface-gray-8 dark:text-ink-gray-2"
+                    class="flex items-center gap-1.5 rounded-lg bg-[#103460] px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#164278]"
                   >
+                    <img
+                      :src="`https://flagcdn.com/w40/${selectedCountry.iso.toLowerCase()}.png`"
+                      :alt="selectedCountry.iso"
+                      class="h-3.5 w-5 rounded-[2px] object-cover"
+                    />
                     <span>{{ selectedCountry.code }}</span>
-                    <span>{{ selectedCountry.iso }}</span>
-                    <span class="lucide-chevron-down size-3 text-ink-gray-5" />
+                    <span class="lucide-chevron-down size-3 text-slate-300" />
                   </button>
                 </Dropdown>
 
                 <!-- Phone input -->
-                <input
-                  v-model="inputNumber"
-                  type="tel"
-                  :placeholder="__('Enter number')"
-                  class="flex-1 bg-transparent px-2 text-sm font-semibold text-ink-gray-9 placeholder:text-ink-gray-4 focus:outline-none dark:text-ink-white"
-                  @keydown.enter.prevent="handleCallButton"
-                />
-
-                <!-- Backspace button -->
-                <button
-                  v-if="inputNumber"
-                  type="button"
-                  class="p-1.5 text-ink-gray-4 hover:text-ink-gray-7 dark:hover:text-ink-gray-2"
-                  @click="backspaceDigit"
+                <div
+                  class="flex flex-1 items-center rounded-lg bg-white px-2.5 py-1"
                 >
-                  <LucideDelete class="size-4" />
-                </button>
+                  <input
+                    v-model="inputNumber"
+                    type="tel"
+                    :placeholder="__('Enter number')"
+                    class="w-full bg-transparent text-sm font-semibold text-[#102a50] placeholder:text-slate-400 focus:outline-none"
+                    @keydown.enter.prevent="handleCallButton"
+                  />
+
+                  <!-- Clear / Backspace button -->
+                  <button
+                    v-if="inputNumber"
+                    type="button"
+                    class="p-1 text-slate-400 hover:text-[#102a50]"
+                    @click="backspaceDigit"
+                  >
+                    <LucideDelete class="size-4" />
+                  </button>
+                </div>
               </div>
 
-              <!-- Prefix Hint -->
-              <p class="mt-1.5 px-1 text-[11px] text-ink-gray-4">
-                {{
-                  __('Prefix {0} will be added - Enter to call', [
-                    selectedCountry.code,
-                  ])
-                }}
+              <!-- Prefix / Paste / Enter Hint -->
+              <p
+                class="mt-2 flex flex-wrap items-center gap-2 px-1 text-[11px] text-[#71829b]"
+              >
+                <span>
+                  {{ __('Prefix') }}
+                  <span
+                    class="font-semibold text-[#102a50] dark:text-ink-white"
+                    >{{ selectedCountry.code }}</span
+                  >
+                </span>
+                <span>•</span>
+                <span class="font-medium text-[#1a73e8]">{{
+                  __('Ctrl+V to paste')
+                }}</span>
+                <span>•</span>
+                <span class="font-medium text-[#1a73e8]">{{
+                  __('Enter to call')
+                }}</span>
               </p>
             </div>
 
@@ -214,17 +233,17 @@
                 v-for="k in keypadKeys"
                 :key="k.digit"
                 type="button"
-                class="flex h-13 flex-col items-center justify-center rounded-xl border border-outline-gray-1 bg-surface-gray-1 transition-all hover:bg-surface-gray-2 active:scale-95 dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:hover:bg-surface-gray-8"
+                class="flex h-13 flex-col items-center justify-center rounded-xl border border-slate-200/70 bg-[#f8fafd] transition-all hover:border-blue-200 hover:bg-[#eef5ff] active:scale-95 dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:hover:bg-surface-gray-8"
                 @click="pressKeypad(k.digit)"
               >
                 <span
-                  class="text-base font-bold text-ink-gray-9 dark:text-ink-white"
+                  class="text-base font-bold text-[#102a50] dark:text-ink-white"
                 >
                   {{ k.digit }}
                 </span>
                 <span
                   v-if="k.letters"
-                  class="text-[9px] font-medium tracking-wider text-ink-gray-4"
+                  class="text-[9px] font-semibold tracking-wider text-[#71829b]"
                 >
                   {{ k.letters }}
                 </span>
@@ -235,15 +254,16 @@
             <div class="mt-5 flex flex-col items-center justify-center gap-2">
               <button
                 type="button"
-                class="flex size-14 items-center justify-center rounded-full bg-[#22c55e] text-white shadow-lg transition-transform hover:bg-[#16a34a] active:scale-95 disabled:opacity-50"
+                class="flex size-14 items-center justify-center rounded-full bg-[#1a73e8] text-white shadow-lg shadow-blue-500/25 transition-all hover:bg-[#1666c5] active:scale-95 disabled:opacity-50"
                 :disabled="isCallActive"
                 @click="handleCallButton($event)"
               >
                 <PhoneIcon class="size-6 text-white" />
               </button>
               <div
-                class="flex items-center gap-1.5 text-xs font-medium text-ink-gray-6 dark:text-ink-gray-4"
+                class="flex items-center gap-1.5 text-xs font-semibold text-[#102a50] dark:text-ink-gray-3"
               >
+                <span>{{ isCallActive ? __('On Call') : __('Ready') }}</span>
                 <span
                   class="size-2 rounded-full"
                   :class="
@@ -252,36 +272,36 @@
                       : 'bg-emerald-500'
                   "
                 />
-                <span>{{ isCallActive ? __('On Call') : __('Ready') }}</span>
               </div>
             </div>
           </div>
 
           <!-- My Task Numbers Section -->
           <div
-            class="rounded-2xl border border-outline-gray-2 bg-surface-white p-4 shadow-xs dark:border-outline-gray-7 dark:bg-surface-gray-8"
+            class="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
           >
             <!-- Header -->
             <div
-              class="mb-3 flex items-center justify-between border-b border-outline-gray-2 pb-2.5 dark:border-outline-gray-7"
+              class="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-outline-gray-7"
             >
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-2">
+                <LucideUsers class="size-4 text-[#1a73e8]" />
                 <span
-                  class="text-xs font-bold text-ink-gray-9 dark:text-ink-white"
+                  class="text-xs font-bold text-[#102a50] dark:text-ink-white"
                 >
                   {{ __('My Task Numbers') }}
                 </span>
-                <span class="text-ink-gray-4">•</span>
-                <Badge variant="subtle" size="sm" class="font-bold">
+                <span class="text-slate-300">•</span>
+                <span class="text-xs font-bold text-[#1a73e8]">
                   {{ filteredTaskNumbers.length }}
-                </Badge>
+                </span>
               </div>
 
               <!-- Filter Dropdown -->
               <Dropdown :options="taskFilterOptions">
                 <button
                   type="button"
-                  class="flex items-center gap-1 text-xs font-semibold text-ink-gray-6 hover:text-ink-gray-9 dark:text-ink-gray-4 dark:hover:text-ink-white"
+                  class="flex items-center gap-1 text-xs font-semibold text-[#102a50] hover:text-[#1a73e8] dark:text-ink-gray-4 dark:hover:text-ink-white"
                 >
                   <span>{{ currentTaskFilterLabel }}</span>
                   <span class="lucide-chevron-down size-3" />
@@ -293,14 +313,14 @@
             <div class="max-h-84 space-y-2 overflow-y-auto pr-1">
               <div
                 v-if="loadingTasks"
-                class="py-6 text-center text-xs text-ink-gray-4"
+                class="py-6 text-center text-xs text-[#71829b]"
               >
                 {{ __('Loading assigned prospects...') }}
               </div>
 
               <div
                 v-else-if="filteredTaskNumbers.length === 0"
-                class="py-8 text-center text-xs text-ink-gray-4"
+                class="py-8 text-center text-xs text-[#71829b]"
               >
                 {{ __('No assigned task numbers found.') }}
               </div>
@@ -308,7 +328,7 @@
               <div
                 v-for="item in filteredTaskNumbers"
                 :key="item.name"
-                class="group flex items-center justify-between gap-3 rounded-xl border border-outline-gray-1 bg-surface-gray-1 p-2.5 transition-colors hover:border-outline-gray-3 hover:bg-surface-gray-2 dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:hover:bg-surface-gray-8"
+                class="group flex items-center justify-between gap-3 rounded-xl border border-transparent bg-[#f8fafd] px-3 py-2.5 transition-colors hover:border-blue-200/80 hover:bg-[#eef5ff]/70 dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:hover:bg-surface-gray-8"
               >
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
                   <!-- Colored Avatar Initials -->
@@ -324,11 +344,11 @@
                   <!-- Details -->
                   <div class="min-w-0 flex-1">
                     <p
-                      class="truncate text-xs font-semibold text-ink-gray-9 dark:text-ink-white"
+                      class="truncate text-xs font-semibold text-[#102a50] dark:text-ink-white"
                     >
                       {{ item.contact_name }}
                     </p>
-                    <p class="truncate text-[11px] text-ink-gray-5">
+                    <p class="truncate text-[11px] text-[#71829b]">
                       {{
                         item.organization || item.designation || __('Prospect')
                       }}
@@ -339,13 +359,13 @@
                 <!-- Phone number & Call Icon -->
                 <div class="flex items-center gap-2 shrink-0">
                   <span
-                    class="font-mono text-xs text-ink-gray-7 dark:text-ink-gray-3"
+                    class="font-mono text-xs text-[#102a50] dark:text-ink-gray-3"
                   >
                     {{ item.mobile_no || item.phone }}
                   </span>
                   <button
                     type="button"
-                    class="flex size-7 items-center justify-center rounded-full bg-surface-white text-ink-gray-6 shadow-2xs transition hover:bg-emerald-50 hover:text-emerald-600 dark:bg-surface-gray-8 dark:text-ink-gray-3 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"
+                    class="flex size-7 items-center justify-center rounded-full bg-white text-[#1a73e8] shadow-2xs transition hover:bg-[#1a73e8] hover:text-white dark:bg-surface-gray-8 dark:text-blue-400"
                     :tooltip="__('Call now')"
                     @click="dialProspect(item, $event)"
                   >
@@ -361,23 +381,41 @@
         <!-- COLUMN 2: CENTER (Ready to Call / Active Call) -->
         <!-- ========================================== -->
         <div
-          class="flex min-h-[500px] flex-col items-center justify-center rounded-2xl border border-outline-gray-2 bg-surface-gray-1 p-6 dark:border-outline-gray-7 dark:bg-surface-gray-8/50 lg:col-span-5"
+          class="relative flex min-h-[480px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-slate-200/80 bg-gradient-to-b from-white via-[#f9fbff] to-[#eef5ff] p-6 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8/50 lg:col-span-5"
         >
+          <!-- Subtle Decorative Bottom Wave -->
+          <svg
+            v-if="!isCallActive"
+            class="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-55"
+            viewBox="0 0 800 120"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 70 C 200 20, 400 110, 600 50 C 700 20, 760 45, 800 30 L 800 120 L 0 120 Z"
+              fill="#dce9fc"
+            />
+          </svg>
+
           <!-- 1. Idle State: Ready to call -->
           <div
             v-if="!isCallActive"
-            class="flex flex-col items-center justify-center text-center py-16"
+            class="relative flex flex-col items-center justify-center text-center py-16"
           >
             <div
-              class="mb-4 flex size-20 items-center justify-center rounded-full border-2 border-dashed border-outline-gray-3 text-ink-gray-4 dark:border-outline-gray-6"
+              class="mb-4 flex size-24 items-center justify-center rounded-full border border-dashed border-blue-200/90 bg-white/60"
             >
-              <PhoneIcon class="size-8 text-ink-gray-4" />
+              <div
+                class="flex size-16 items-center justify-center rounded-full border border-blue-200/70 bg-[#eef5ff] text-[#1a73e8] shadow-xs"
+              >
+                <PhoneIcon class="size-7 text-[#1a73e8]" />
+              </div>
             </div>
-            <h3 class="text-base font-bold text-ink-gray-9 dark:text-ink-white">
+            <h3 class="text-base font-bold text-[#102a50] dark:text-ink-white">
               {{ __('Ready to call') }}
             </h3>
-            <p class="mt-1 text-xs text-ink-gray-5">
-              {{ __('Enter a number and press the green button') }}
+            <p class="mt-1 text-xs text-[#71829b]">
+              {{ __('Enter a number and press the call button') }}
             </p>
           </div>
 
@@ -535,30 +573,52 @@
         <div class="flex flex-col gap-5 lg:col-span-3">
           <!-- Top Card: ON THE CALL -->
           <div
-            class="rounded-2xl border border-outline-gray-2 bg-surface-white p-5 shadow-xs dark:border-outline-gray-7 dark:bg-surface-gray-8"
+            class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
           >
             <div class="mb-3 flex items-center justify-between">
-              <h4
-                class="text-xs font-bold tracking-wider text-ink-gray-7 uppercase dark:text-ink-gray-3"
+              <div class="flex items-center gap-1.5">
+                <PhoneIcon class="size-3.5 text-[#1a73e8]" />
+                <h4
+                  class="text-xs font-bold tracking-wider text-[#102a50] uppercase dark:text-ink-gray-3"
+                >
+                  {{ __('ON THE CALL') }}
+                </h4>
+              </div>
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                :class="
+                  isCallActive
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                    : 'bg-[#eef5ff] text-[#1a73e8] border border-blue-200/60'
+                "
               >
-                {{ __('ON THE CALL') }}
-              </h4>
-              <Badge
-                variant="subtle"
-                size="sm"
-                class="bg-blue-50 text-blue-700 font-semibold dark:bg-blue-950/40 dark:text-blue-300"
-              >
-                {{ __('Cold Reach') }}
-              </Badge>
+                <span
+                  class="size-1.5 rounded-full"
+                  :class="
+                    isCallActive
+                      ? 'bg-emerald-500 animate-pulse'
+                      : 'bg-[#1a73e8]'
+                  "
+                />
+                {{
+                  isCallActive
+                    ? state.status === 'initiating'
+                      ? __('Connecting')
+                      : state.status === 'ringing'
+                        ? __('Ringing')
+                        : __('Connected')
+                    : __('Ready')
+                }}
+              </span>
             </div>
 
             <div class="space-y-2.5 text-xs">
               <div
-                class="flex items-center justify-between border-b border-outline-gray-1 pb-1.5 dark:border-outline-gray-7"
+                class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-outline-gray-7"
               >
-                <span class="text-ink-gray-5">{{ __('Company') }}</span>
+                <span class="text-[#71829b]">{{ __('Company') }}</span>
                 <span
-                  class="font-semibold text-ink-gray-9 dark:text-ink-white truncate max-w-[140px]"
+                  class="font-semibold text-[#102a50] dark:text-ink-white truncate max-w-[140px]"
                 >
                   {{
                     state.contact?.organization || activeProspectCompany || '—'
@@ -566,24 +626,26 @@
                 </span>
               </div>
               <div
-                class="flex items-center justify-between border-b border-outline-gray-1 pb-1.5 dark:border-outline-gray-7"
+                class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-outline-gray-7"
               >
-                <span class="text-ink-gray-5">{{ __('Phone') }}</span>
-                <span class="font-mono text-ink-gray-8 dark:text-ink-gray-2">
+                <span class="text-[#71829b]">{{ __('Phone') }}</span>
+                <span
+                  class="font-mono font-semibold text-[#102a50] dark:text-ink-gray-2"
+                >
                   {{ state.phoneNumber || inputNumber || '—' }}
                 </span>
               </div>
               <div
-                class="flex items-center justify-between border-b border-outline-gray-1 pb-1.5 dark:border-outline-gray-7"
+                class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-outline-gray-7"
               >
-                <span class="text-ink-gray-5">{{ __('Attempt') }}</span>
-                <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+                <span class="text-[#71829b]">{{ __('Attempt') }}</span>
+                <span class="font-semibold text-[#102a50] dark:text-ink-white">
                   {{ __('1st call') }}
                 </span>
               </div>
               <div class="flex items-center justify-between">
-                <span class="text-ink-gray-5">{{ __('Local time') }}</span>
-                <span class="font-semibold text-ink-gray-9 dark:text-ink-white">
+                <span class="text-[#71829b]">{{ __('Local time') }}</span>
+                <span class="font-semibold text-[#102a50] dark:text-ink-white">
                   {{ localTimeString }}
                 </span>
               </div>
@@ -592,11 +654,12 @@
 
           <!-- Bottom Card: CALL NOTES • AUTO -->
           <div
-            class="flex flex-col rounded-2xl border border-outline-gray-2 bg-surface-white p-5 shadow-xs dark:border-outline-gray-7 dark:bg-surface-gray-8"
+            class="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-900/5 dark:border-outline-gray-7 dark:bg-surface-gray-8"
           >
-            <div class="mb-3">
+            <div class="mb-3 flex items-center gap-1.5">
+              <LucideFileText class="size-3.5 text-[#1a73e8]" />
               <h4
-                class="text-xs font-bold tracking-wider text-ink-gray-5 uppercase"
+                class="text-xs font-bold tracking-wider text-[#102a50] uppercase dark:text-ink-gray-3"
               >
                 {{ __('CALL NOTES • AUTO') }}
               </h4>
@@ -607,7 +670,7 @@
               v-model="callNotes"
               rows="7"
               :placeholder="__('Notes will appear here during the call...')"
-              class="w-full resize-none rounded-xl border border-outline-gray-2 bg-surface-gray-1 p-3 text-xs text-ink-gray-9 placeholder:text-ink-gray-4 focus:border-outline-gray-4 focus:bg-surface-white focus:outline-none dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:text-ink-white dark:focus:bg-surface-gray-9"
+              class="w-full resize-none rounded-xl border border-slate-200 bg-[#f8fafd] p-3 text-xs text-[#102a50] placeholder:text-slate-400 focus:border-[#1a73e8] focus:bg-white focus:outline-none dark:border-outline-gray-7 dark:bg-surface-gray-9 dark:text-ink-white dark:focus:bg-surface-gray-9"
               @input="handleNotesInput"
             />
           </div>
@@ -625,7 +688,8 @@ import LucideDelete from '~icons/lucide/delete'
 import LucideMic from '~icons/lucide/mic'
 import LucideMicOff from '~icons/lucide/mic-off'
 import LucideFileText from '~icons/lucide/file-text'
-import { Badge, Dropdown, call, toast } from 'frappe-ui'
+import LucideUsers from '~icons/lucide/users'
+import { Dropdown, call, toast } from 'frappe-ui'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useTelephonyCall } from '@/composables/useTelephonyCall'
 import {
