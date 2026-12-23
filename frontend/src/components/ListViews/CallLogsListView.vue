@@ -13,7 +13,7 @@
     @update:selections="(selections) => emit('selectionsChanged', selections)"
   >
     <ListHeader
-      class="sm:mx-5 mx-3"
+      class="border-b border-slate-200/80 bg-[#f8fafd] px-4 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#71829b] dark:border-outline-gray-7 dark:bg-surface-gray-9"
       @columnWidthUpdated="emit('columnWidthUpdated')"
     >
       <ListHeaderItem
@@ -37,7 +37,7 @@
     </ListHeader>
     <ListRows
       v-slot="{ idx, column, item, row }"
-      class="mx-3 sm:mx-5"
+      class="px-2 sm:px-3 divide-y divide-slate-100 dark:divide-outline-gray-7"
       :rows="rows"
       doctype="CRM Call Log"
     >
@@ -53,7 +53,17 @@
             />
           </div>
           <div v-else-if="['type', 'duration'].includes(column.key)">
-            <Icon :icon="item.icon" class="h-3 w-3" />
+            <Icon
+              :icon="item.icon"
+              class="h-3.5 w-3.5"
+              :class="
+                column.key === 'type'
+                  ? item.label === 'Incoming'
+                    ? 'text-emerald-600'
+                    : 'text-[#082348] dark:text-blue-400'
+                  : 'text-[#71829b]'
+              "
+            />
           </div>
         </template>
         <template #default="{ label }">
@@ -184,7 +194,7 @@
   </ListView>
   <ListFooter
     v-model="pageLengthCount"
-    class="border-t sm:px-5 px-3 py-2"
+    class="border-t border-slate-200/80 bg-[#f8fafd] sm:px-5 px-3 py-2.5 dark:border-outline-gray-7 dark:bg-surface-gray-9"
     :options="{
       rowCount: options.rowCount,
       totalCount: options.totalCount,
